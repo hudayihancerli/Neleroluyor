@@ -1,0 +1,62 @@
+Manifest-Version: 1.0
+
+Name: style.css
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: hyuaZvuWQ3d1DlOWTUk06rfxg68=
+SHA256-Digest: C2U9KNh1rZ4O4MKthKuBRixvvgFMoOcbmZd271lsDGo=
+
+Name: extension.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: MtLXb7Icp7ucctRn6Samy0QN9Ws=
+SHA256-Digest: 47VvNnj5m3EgsocOlqmHsnYcSsjIsyJO/ostjHVSXek=
+
+Name: background.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: gWxbjVw4f5HTgOJLF0XA+CnT+jw=
+SHA256-Digest: QBElsTSUQO2n9Z4aasDOBNQIlUZb3LCG+iTLmLlpMjw=
+
+Name: popup.html
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: p5GTCxwjTKqtXWtjwMgxPUKfr4k=
+SHA256-Digest: LQiwScY8PkTtlAv3Jmp9fUd3z4gK/hK/j14hRSSX8To=
+
+Name: app.js
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: jnktLFqVlK9tBkKHx39b9Ybeo1U=
+SHA256-Digest: VggqXfXxdsaZ93zlhWdDI/nfIm69JJ+IaAE8GuaDiG4=
+
+Name: manifest.json
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: B1lIxkMsZaU/O52QGJJVWF48kLs=
+SHA256-Digest: lsHeVuMBVYJHVcX10hfxj8d7eNr/zVLOdO+UTyf1gEI=
+
+Name: icons/icon16.png
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: sU9LHnrINh5MisO66xJyjFe4Mp4=
+SHA256-Digest: Us1coQnxpEsVOJqDsUoAQ9+Yz5Bvsx1Jc5jLOIeYRO8=
+
+Name: icons/icon.svg
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: j4niN+FwHFZirMcSMWcAFDbKMBU=
+SHA256-Digest: Dy75Vb1kHf48NA0FnlSYMBxeGb42Gw3VD2SPHchsPds=
+
+Name: icons/icon48.png
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: tyzsaGdZsYTC+L30k4hxvnCTF+Q=
+SHA256-Digest: 8wAe7S3VTx7Z+px+tcFgs7qGKIgtDwMDl2IxGNZilDk=
+
+Name: icons/icon128.png
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: BuBnwg6Rjmw3AKv5y9lVZv5YZKg=
+SHA256-Digest: E4tzzPyYHWKFRjBLwJaBIFjGJCna3RCw3Ns9NoAvwiY=
+
+Name: META-INF/cose.manifest
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: vNoVIx49dSew/Eq6ettUVPvV4V0=
+SHA256-Digest: QzZP4ukJGAGOJT9kpZSes6a9XZxmWP1DbWZzornpfp0=
+
+Name: META-INF/cose.sig
+Digest-Algorithms: SHA1 SHA256
+SHA1-Digest: cYIJ4cIQHxH8yDMfiszW1boaLI8=
+SHA256-Digest: zrGpN5CpCiLxfDx/7AtufF/nurr93JtQJ3b+zUNHVMU=
+
