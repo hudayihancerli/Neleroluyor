@@ -1,0 +1,55 @@
+root = true
+
+[*.{cs,vb}]
+# Enforce all analyzer diagnostics as errors
+dotnet_analyzer_diagnostic.severity = error
+
+# C# 10 File-scoped namespaces ONLY! Block scoped is an error.
+csharp_style_namespace_declarations = file_scoped:error
+
+# Remove unnecessary usings
+dotnet_diagnostic.IDE0005.severity = error
+
+# Enforce var (or explicit type) consistently - let's enforce var when type is apparent
+csharp_style_var_when_type_is_apparent = true:error
+csharp_style_var_elsewhere = true:error
+csharp_style_var_for_built_in_types = true:error
+
+# Expression bodied members (=>) when possible
+csharp_style_expression_bodied_methods = when_on_single_line:error
+csharp_style_expression_bodied_constructors = when_on_single_line:error
+csharp_style_expression_bodied_operators = when_on_single_line:error
+csharp_style_expression_bodied_properties = true:error
+csharp_style_expression_bodied_indexers = true:error
+csharp_style_expression_bodied_accessors = true:error
+
+# Require modifiers (public/private) to be explicit
+dotnet_style_require_accessibility_modifiers = always:error
+
+# Make fields readonly if possible
+dotnet_style_readonly_field = true:error
+
+# Pattern matching preferences
+csharp_style_pattern_matching_over_is_with_cast_check = true:error
+csharp_style_pattern_matching_over_as_with_null_check = true:error
+
+# Null checking preferences (Use is null instead of == null)
+csharp_style_prefer_is_null_check_over_reference_equality_method = true:error
+
+# Use implicit object creation (new() instead of new ClassName())
+csharp_style_implicit_object_creation_when_type_is_apparent = true:error
+
+# Unused code is an ERROR
+dotnet_diagnostic.IDE0051.severity = error # Unused private member
+dotnet_diagnostic.IDE0052.severity = error # Unread private member
+dotnet_diagnostic.IDE0059.severity = error # Unnecessary assignment
+dotnet_diagnostic.CS0168.severity = error  # Unused local var
+dotnet_diagnostic.CS0219.severity = error  # Assigned but unused var
+
+# Nullability rules as ERROR (already handled by TreatWarningsAsErrors, but let's be explicit)
+dotnet_diagnostic.CS8600.severity = error 
+dotnet_diagnostic.CS8602.severity = error 
+dotnet_diagnostic.CS8603.severity = error 
+dotnet_diagnostic.CS8604.severity = error 
+dotnet_diagnostic.CS8618.severity = error 
+dotnet_diagnostic.CS8625.severity = error

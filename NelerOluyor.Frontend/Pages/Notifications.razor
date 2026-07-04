@@ -1,0 +1,19 @@
+@page "/notifications"
+@implements IDisposable
+
+<div class="view view--col animate-fadeIn" style="padding: 16px; overflow-y: auto;">
+  <div style="margin-bottom: 20px;">
+    <h2 class="state-title">@Loc["NotificationsTitle"]</h2>
+    <p class="state-desc">@Loc["NotificationsDesc"]</p>
+  </div>
+  
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    <!-- Future: Load real notifications -->
+    <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 20px;">Henüz bildiriminiz yok.</div>
+  </div>
+</div>
+
+@code {
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+}

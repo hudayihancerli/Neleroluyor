@@ -1,0 +1,85 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+
+<div class="popup">
+  <!-- ANA GÖRÜNÜM -->
+  <div id="view-main" class="view view--col">
+    <!-- Header -->
+    <header class="hdr">
+      <a class="brand" href="/" aria-label="@Loc["AppName"] Anasayfa">
+        <span class="brand-icon" aria-hidden="true">💬</span>
+        <span class="brand-name">Neler<em>Oluyor</em></span>
+      </a>
+      <div class="hdr-actions" style="display: flex; align-items: center; gap: 4px;">
+        <button class="btn-icon" @onclick='() => Nav.NavigateTo("/notifications")' title="@Loc["NavNotifications"]" aria-label="@Loc["NavNotifications"]">
+          <span aria-hidden="true">🔔</span>
+        </button>
+        <button class="btn-icon" @onclick="HandleProfileClick" title="@Loc["NavProfile"]" aria-label="@Loc["NavProfile"]">
+          <span aria-hidden="true">👤</span>
+        </button>
+        <button class="btn-icon" @onclick="ToggleLanguage" aria-label="@Loc["ChangeLanguage"]" style="font-size: 1rem; cursor: pointer; border: 1px solid var(--border-strong); border-radius: 4px; width: auto; padding: 0 6px;">
+          @Loc["ChangeLanguage"]
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs (Home & Discover) -->
+    <div style="display: flex; background: var(--bg-surface); flex-shrink: 0;">
+      <a href="/" class='tab @(IsActive("/") ? "active" : "")'>@Loc["NavHome"]</a>
+      <a href="/discover" class='tab @(IsActive("/discover") ? "active" : "")'>@Loc["NavDiscover"]</a>
+    </div>
+
+    <!-- URL Çubuğu -->
+    <div class="url-bar" aria-live="polite">
+      <div class="url-bar-info">
+        <span class="url-bar-url">@Loc["CurrentPage"]</span>
+      </div>
+    </div>
+
+    <!-- SAYFA İÇERİĞİ -->
+    <main role="main" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative;">
+        @Body
+    </main>
+  </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += StateHasChanged;
+        Nav.LocationChanged += (s, e) => StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Loc.OnChange -= StateHasChanged;
+        Nav.LocationChanged -= (s, e) => StateHasChanged();
+    }
+
+    private async Task ToggleLanguage()
+    {
+        string nextLang = Loc["NextLanguage"];
+        await Loc.ChangeLanguageAsync(nextLang);
+    }
+    
+    private bool IsActive(string path)
+    {
+        var relativePath = Nav.ToBaseRelativePath(Nav.Uri);
+        if (path == "/" && string.IsNullOrEmpty(relativePath)) return true;
+        if (path != "/" && ("/" + relativePath).StartsWith(path)) return true;
+        return false;
+    }
+
+    private async Task HandleProfileClick()
+    {
+        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+        if (string.IsNullOrEmpty(token))
+        {
+            Nav.NavigateTo("/login");
+        }
+        else
+        {
+            Nav.NavigateTo("/profile");
+        }
+    }
+}

@@ -1,0 +1,164 @@
+@page "/"
+@implements IDisposable
+@inject ApiClient Api
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<!-- Yorum Yaz -->
+<div class="compose" role="region" aria-label="Yorum Yazma Alanı">
+  <div class="compose-user-wrapper" style="padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border-light); background: transparent; border-radius: 0;">
+    <span aria-hidden="true" style="margin-right: 8px;">👤</span> @(string.IsNullOrEmpty(Username) ? "Giriş Yapmalısınız" : Username)
+  </div>
+  
+  @if (!string.IsNullOrEmpty(errorMessage))
+  {
+      <div style="background: var(--bg-hover); color: #ff5252; padding: 10px; font-size: 13px; text-align: center;">
+          @errorMessage
+      </div>
+  }
+  
+  <textarea class="compose-input" @bind="newCommentContent" @bind:event="oninput" placeholder="@Loc["PlaceholderComment"]" aria-label="@Loc["PlaceholderComment"]" maxlength="500" rows="2" style="border-radius: 0;" disabled="@string.IsNullOrEmpty(Username)"></textarea>
+  <div class="compose-bottom">
+    <span class="compose-hint" aria-live="polite">🔒 <span>@(newCommentContent?.Length ?? 0)<small>/500</small></span></span>
+    <button type="button" class="btn btn--primary" aria-label="@Loc["Send"]" @onclick="PostComment" disabled="@(string.IsNullOrWhiteSpace(newCommentContent) || string.IsNullOrEmpty(Username) || isPosting)">
+      @Loc["Send"]
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Yorum Listesi -->
+<div class="comments-hdr" role="region" aria-label="Yorumlar Listesi">
+  <div>
+    <span class="comments-hdr-title">@Loc["Comments"]</span>
+    <span class="comments-hdr-count" aria-live="polite">@comments.Count</span>
+  </div>
+  <div class="sort-wrapper">
+    <select class="sort-select" aria-label="Yorum Sıralama Seçenekleri">
+      <option value="newest">@Loc["SortNewest"]</option>
+      <option value="popular">@Loc["SortPopular"]</option>
+    </select>
+  </div>
+</div>
+
+<div class="comments-scroll">
+  @if (isLoading)
+  {
+      <NelerOluyor.Frontend.Components.Loader />
+  }
+  else if (comments.Count == 0)
+  {
+      <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 20px; padding: 20px;">Bu sayfada henüz yorum yok. İlk yorumu sen yap!</div>
+  }
+  else
+  {
+      @foreach (var comment in comments)
+      {
+          <div class="comment-card" style="margin-bottom: 8px;">
+            <div class="comment-header">
+              <div class="comment-author">
+                <div class="avatar" style="background: rgba(138, 180, 248, 0.2); color: var(--accent-color);">
+                    @(string.IsNullOrEmpty(comment.Username) ? "?" : comment.Username.Substring(0, 1).ToUpper())
+                </div>
+                <div class="comment-username">@comment.Username</div>
+                <div class="comment-time">@comment.CreatedAt.ToString("g")</div>
+              </div>
+              <button class="btn-icon" style="width: 24px; height: 24px;" aria-label="Seçenekler" @onclick="() => showReportModal = true">
+                <span aria-hidden="true">⋮</span>
+              </button>
+            </div>
+            <div class="comment-body">@comment.Content</div>
+            <div class="comment-actions">
+              <button class="action-btn">👍 <span class="vote-count">@comment.Upvotes</span></button>
+              <button class="action-btn">👎 <span class="vote-count">@comment.Downvotes</span></button>
+            </div>
+          </div>
+      }
+  }
+</div>
+
+<NelerOluyor.Frontend.Components.ReportModal @bind-IsVisible="showReportModal" IsMyComment="false" />
+
+@code {
+    private string Username { get; set; } = "";
+    private bool showReportModal = false;
+    private string newCommentContent = "";
+    private string currentUrl = "test.com/page"; // Fallback URL
+    private List<CommentDto> comments = new();
+    private bool isLoading = true;
+    private bool isPosting = false;
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Loc.OnChange += StateHasChanged;
+        
+        Username = await JS.InvokeAsync<string>("localStorage.getItem", "username") ?? "";
+        
+        try
+        {
+            // For extension context, we could use current URL
+            currentUrl = await JS.InvokeAsync<string>("eval", "window.location.host + window.location.pathname");
+        }
+        catch
+        {
+            // Fallback
+        }
+
+        await LoadComments();
+    }
+
+    private async Task LoadComments()
+    {
+        isLoading = true;
+        var encodedUrl = Uri.EscapeDataString(currentUrl);
+        var response = await Api.GetAsync<List<CommentDto>>($"/api/comments?url={encodedUrl}");
+        
+        if (response.Result.IsSuccess && response.Value != null)
+        {
+            comments = response.Value.OrderByDescending(c => c.CreatedAt).ToList();
+        }
+        
+        isLoading = false;
+    }
+
+    private async Task PostComment()
+    {
+        if (string.IsNullOrWhiteSpace(newCommentContent)) return;
+
+        isPosting = true;
+        errorMessage = "";
+
+        var req = new CreateCommentRequest
+        {
+            Url = currentUrl,
+            Content = newCommentContent
+        };
+
+        var response = await Api.PostAsync<CreateCommentRequest, object>("/api/comments", req);
+        
+        if (response.Result.IsSuccess)
+        {
+            newCommentContent = "";
+            await LoadComments();
+        }
+        else
+        {
+            if (response.Result.StatusCode == 401) 
+            {
+                errorMessage = "Yorum yapmak için giriş yapmalısınız.";
+            }
+            else 
+            {
+                errorMessage = response.Result.Message ?? "Bir hata oluştu.";
+            }
+        }
+
+        isPosting = false;
+    }
+
+    public void Dispose()
+    {
+        Loc.OnChange -= StateHasChanged;
+    }
+}

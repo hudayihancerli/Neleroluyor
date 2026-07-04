@@ -1,0 +1,12 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(NelerOluyor.Frontend.Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Bulunamadı</PageTitle>
+        <LayoutView Layout="@typeof(NelerOluyor.Frontend.Layout.MainLayout)">
+            <p role="alert">Üzgünüz, bu adreste bir şey bulunamadı.</p>
+        </LayoutView>
+    </NotFound>
+</Router>

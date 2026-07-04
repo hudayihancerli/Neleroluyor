@@ -1,0 +1,70 @@
+@page "/sandbox"
+
+<div style="padding: 20px; color: var(--text-primary); overflow-y: auto; height: 100vh;">
+    <h1 style="font-size: 24px; margin-bottom: 8px;">UI Sandbox</h1>
+    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px;">Tüm sayfaları ve bileşenleri tek ekranda aşağı kaydırarak inceleyebilirsiniz.</p>
+    
+    <!-- Onboarding -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">1. Karşılama (Onboarding)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 600px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Onboarding />
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">2. Giriş Yap (Login)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 500px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Auth.Login />
+        </div>
+    </div>
+
+    <!-- Register -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">3. Kayıt Ol (Register)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 500px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Auth.Register />
+        </div>
+    </div>
+
+    <!-- Forgot Password -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">4. Şifremi Unuttum (Forgot Password)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 400px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Auth.ForgotPassword />
+        </div>
+    </div>
+
+    <!-- Profile -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">5. Hesabım (Profile)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 600px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Account.Profile />
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">6. Ayarlar (Settings)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 400px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Settings />
+        </div>
+    </div>
+
+    <!-- Discover -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">7. Keşfet (Discover)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 500px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Discover />
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="margin-bottom: 12px; font-size: 18px; color: var(--accent-color);">8. Bildirimler (Notifications)</h3>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 12px; position: relative; height: 500px; max-width: 400px; overflow: hidden; background: var(--bg-surface);">
+            <NelerOluyor.Frontend.Pages.Notifications />
+        </div>
+    </div>
+</div>

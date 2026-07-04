@@ -1,0 +1,9 @@
+{
+  "WelcomeMessage": "NelerOluyor API'sine hoş geldiniz!",
+  "DbConnected": "Veritabanı bağlantısı başarılı.",
+  "DbError": "Veritabanı bağlantısı başarısız.",
+  "UserNotFound": "Kullanıcı bulunamadı.",
+  "InvalidEmailOrPassword": "无效的电子邮件或密码。",
+  "InvalidUsernameOrPassword": "无效的用户名或密码。",
+  "UsernameTaken": "Bu kullanıcı adı zaten alınmış."
+}

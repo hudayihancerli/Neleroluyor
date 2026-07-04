@@ -1,0 +1,18 @@
+@page "/onboarding"
+@implements IDisposable
+
+<div class="view view--center animate-fadeIn" style="background: var(--accent-color); color: #000; justify-content: center; position: absolute; inset: 0; z-index: 50;">
+  <div style="font-size: 64px; margin-bottom: 20px;" aria-hidden="true">🕵️‍♂️</div>
+  <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px;">Sınırları Kaldır</h2>
+  <p style="font-size: 14px; font-weight: 500; opacity: 0.8; max-width: 250px;">Gezdiğiniz her web sitesinde düşüncelerinizi tamamen anonim olarak paylaşın.</p>
+  
+  <div style="display: flex; gap: 12px; margin-top: 40px; width: 100%; max-width: 200px;">
+    <button class="btn" style="flex: 1; background: rgba(0,0,0,0.1); color: #000; font-size: 12px;" @onclick='() => Nav.NavigateTo("/")'>@Loc["OnboardingSkip"]</button>
+    <button class="btn" style="flex: 1; background: #000; color: var(--accent-color); font-size: 12px;" @onclick='() => Nav.NavigateTo("/")'>@Loc["OnboardingStart"]</button>
+  </div>
+</div>
+
+@code {
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+}

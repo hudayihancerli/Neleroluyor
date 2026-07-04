@@ -1,0 +1,62 @@
+@if (IsVisible)
+{
+    <div class="modal-overlay" @onclick="Close">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            @if (IsMyComment)
+            {
+                <h3 style="margin-bottom: 8px; font-size: 16px;">Yorumu Seçenekleri</h3>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">Bu yoruma ne yapmak istiyorsunuz?</p>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                    <button class="btn btn--ghost" style="width: 100%; color: var(--danger); justify-content: flex-start;" @onclick="Close">
+                        <span aria-hidden="true">🗑️</span> Yorumumu Kalıcı Olarak Sil
+                    </button>
+                </div>
+            }
+            else
+            {
+                <h3 style="margin-bottom: 8px; font-size: 16px;">@Loc["ReportTitle"]</h3>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">@Loc["ReportReason"]</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                        <input type="radio" name="report" style="accent-color: var(--accent-color);" /> @Loc["Spam"]
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                        <input type="radio" name="report" style="accent-color: var(--accent-color);" /> @Loc["Offensive"]
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--danger);">
+                        <input type="radio" name="report" style="accent-color: var(--danger);" /> @Loc["BlockUser"]
+                    </label>
+                </div>
+            }
+            
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn btn--ghost" @onclick="Close">@Loc["Cancel"]</button>
+                @if (!IsMyComment)
+                {
+                    <button class="btn btn--primary" style="background: var(--danger); color: #000;" @onclick="Close">@Loc["ReportBtn"]</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; }
+    
+    [Parameter]
+    public bool IsMyComment { get; set; }
+    
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+    
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+    
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+}

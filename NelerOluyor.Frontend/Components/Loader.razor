@@ -1,0 +1,21 @@
+@implements IDisposable
+
+<div id="view-loading" class="view view--center">
+  <div class="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+  </div>
+  <p class="view-msg">@Loc["Loading"]</p>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Loc.OnChange -= StateHasChanged;
+    }
+}

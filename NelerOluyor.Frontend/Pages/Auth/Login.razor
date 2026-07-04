@@ -1,0 +1,87 @@
+@page "/login"
+@implements IDisposable
+@inject ApiClient Api
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<div class="view view--col animate-fadeIn" style="padding: 20px; overflow-y: auto;">
+  
+  <div style="max-width: 320px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
+    
+    <div style="text-align: center; margin-bottom: 12px; margin-top: 10px;">
+      <h2 class="state-title" style="font-size: 26px; background: linear-gradient(90deg, var(--accent-color), #b185ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;">
+          @Loc["LoginTitle"]
+      </h2>
+      <p class="state-desc" style="font-size: 13px;">@Loc["LoginDesc"]</p>
+    </div>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div style="background: rgba(255, 82, 82, 0.1); color: #ff5252; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; border: 1px solid rgba(255, 82, 82, 0.3);">
+            @errorMessage
+        </div>
+    }
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <input type="text" @bind="loginModel.UsernameOrEmail" @bind:event="oninput" class="compose-input" style="height: 44px; padding: 12px;" placeholder="@Loc["UsernameOrEmail"]" aria-label="@Loc["UsernameOrEmail"]" />
+      <input type="password" @bind="loginModel.Password" @bind:event="oninput" @onkeydown="HandleKeyDown" class="compose-input" style="height: 44px; padding: 12px;" placeholder="@Loc["Password"]" aria-label="@Loc["Password"]" />
+      
+      <div style="display: flex; justify-content: flex-end;">
+        <a href="/forgot-password" style="color: var(--accent-color); font-size: 11px; text-decoration: none; font-weight: 500;">@Loc["ForgotPasswordLink"]</a>
+      </div>
+      
+      <button class="btn btn--primary" style="width: 100%; justify-content: center; height: 44px; margin-top: 8px; font-weight: 600; font-size: 14px;" @onclick="DoLogin" disabled="@isLoading">
+        @Loc["LoginBtn"]
+      </button>
+      
+      <div style="text-align: center; margin-top: 16px; font-size: 13px;">
+        <span style="color: var(--text-secondary);">@Loc["NoAccount"]</span>
+        <a href="/register" style="color: var(--accent-color); font-weight: 700; text-decoration: none; margin-left: 6px;">@Loc["Register"]</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+    private LoginRequest loginModel = new();
+    private bool isLoading = false;
+    private string errorMessage = string.Empty;
+
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await DoLogin();
+        }
+    }
+
+    private async Task DoLogin()
+    {
+        if (string.IsNullOrWhiteSpace(loginModel.UsernameOrEmail) || string.IsNullOrWhiteSpace(loginModel.Password))
+        {
+            errorMessage = Loc["InvalidCredentials"] ?? "Invalid credentials.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        var response = await Api.PostAsync<LoginRequest, AuthResponse>("/api/auth/login", loginModel);
+        
+        isLoading = false;
+
+        if (response.Result.IsSuccess && response.Value != null)
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", "authToken", response.Value.Token);
+            await JS.InvokeVoidAsync("localStorage.setItem", "username", response.Value.Username);
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        else
+        {
+            errorMessage = Loc[response.Result.Message ?? "Error"] ?? response.Result.Message ?? "Bir hata oluştu.";
+        }
+    }
+}

@@ -1,0 +1,17 @@
+# NelerOluyor.Temp Output
+NelerOluyor.Temp/
+
+# .NET / MSBuild
+bin/
+obj/
+*.user
+*.suo
+.vscode/
+.vs/
+.idea/
+
+# Mac / Linux
+.DS_Store
+
+# Node (just in case)
+node_modules/

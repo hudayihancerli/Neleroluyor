@@ -1,0 +1,207 @@
+@page "/profile"
+@implements IDisposable
+@inject IJSRuntime JS
+@inject ApiClient Api
+@inject NavigationManager Nav
+
+<div class="view view--col animate-fadeIn" style="padding: 20px; overflow-y: auto;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--bg-element); display: inline-flex; justify-content: center; align-items: center; font-size: 24px; margin: 0 auto 8px auto; border: 1px solid var(--border-light); cursor: pointer;" @onclick="ToggleAvatarInput">
+      <span aria-hidden="true">@(string.IsNullOrEmpty(profileDto.AvatarUrl) ? "👤" : profileDto.AvatarUrl)</span>
+    </div>
+    
+    @if (showAvatarInput)
+    {
+        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
+            <input type="text" @bind="newAvatar" class="compose-input" style="height: 32px; padding: 8px; max-width: 150px; text-align: center;" placeholder="Emoji veya Metin" />
+            <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px;" @onclick="ChangeAvatar" disabled="@isLoading">@Loc["Save"]</button>
+        </div>
+    }
+
+    <h2 class="state-title">@Loc["ProfileTitle"]</h2>
+    <p class="state-desc">@@@(profileDto.Username)</p>
+  </div>
+  
+  @if (!string.IsNullOrEmpty(errorMessage))
+  {
+      <div style="background: rgba(255, 82, 82, 0.1); color: #ff5252; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; border: 1px solid rgba(255, 82, 82, 0.3); margin-bottom: 16px;">
+          @errorMessage
+      </div>
+  }
+  @if (!string.IsNullOrEmpty(successMessage))
+  {
+      <div style="background: rgba(129, 201, 149, 0.1); color: var(--success); padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; border: 1px solid rgba(129, 201, 149, 0.3); margin-bottom: 16px;">
+          @successMessage
+      </div>
+  }
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    
+    <!-- Kullanıcı Adı Değiştirme -->
+    <div style="background: var(--bg-element); padding: 12px; border-radius: var(--radius-md);">
+      <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">@Loc["ChangeUsername"]</div>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" @bind="newUsername" class="compose-input" style="height: 32px; padding: 8px; flex: 1;" placeholder="@Loc["NewUsername"]" aria-label="@Loc["NewUsername"]" />
+        <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px;" @onclick="ChangeUsername" disabled="@isLoading">@Loc["Save"]</button>
+      </div>
+    </div>
+    
+    <!-- Şifre Değiştirme -->
+    <div style="background: var(--bg-element); padding: 12px; border-radius: var(--radius-md);">
+      <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">@Loc["ChangePassword"]</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <input type="password" @bind="currentPassword" class="compose-input" style="height: 32px; padding: 8px;" placeholder="@Loc["CurrentPassword"]" aria-label="@Loc["CurrentPassword"]" />
+        <input type="password" @bind="newPassword" class="compose-input" style="height: 32px; padding: 8px;" placeholder="@Loc["NewPassword"]" aria-label="@Loc["NewPassword"]" />
+        <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px; align-self: flex-end;" @onclick="ChangePassword" disabled="@isLoading">@Loc["UpdatePassword"]</button>
+      </div>
+    </div>
+    
+    <!-- Aksiyonlar -->
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <button class="btn btn--ghost" style="justify-content: space-between; width: 100%;">
+        <span><span aria-hidden="true">📝</span> @Loc["MyComments"]</span>
+        <span style="color: var(--text-muted);" aria-hidden="true">❯</span>
+      </button>
+    </div>
+    
+    <!-- Çıkış ve Hesap Silme -->
+    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+      <button class="btn btn--ghost" style="width: 100%; border-color: rgba(255, 255, 255, 0.1);" @onclick='DoLogout'>
+        Çıkış Yap
+      </button>
+      <button class="btn btn--ghost" style="width: 100%; color: var(--danger); border-color: rgba(242, 139, 130, 0.2);" @onclick='DeleteAccount' disabled="@isLoading">
+        Hesabımı Sil
+      </button>
+    </div>
+  </div>
+</div>
+
+@code {
+    private UserProfileDto profileDto = new();
+    private bool isLoading = false;
+    private string errorMessage = "";
+    private string successMessage = "";
+    
+    private string newUsername = "";
+    private string currentPassword = "";
+    private string newPassword = "";
+    
+    private bool showAvatarInput = false;
+    private string newAvatar = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Loc.OnChange += StateHasChanged;
+        await LoadProfile();
+    }
+    
+    private async Task LoadProfile()
+    {
+        var res = await Api.GetAsync<UserProfileDto>("/api/profile");
+        if (res.Result.IsSuccess && res.Value != null)
+        {
+            profileDto = res.Value;
+            await JS.InvokeVoidAsync("localStorage.setItem", "username", profileDto.Username);
+        }
+    }
+
+    private void ToggleAvatarInput()
+    {
+        showAvatarInput = !showAvatarInput;
+        if (showAvatarInput) newAvatar = profileDto.AvatarUrl ?? "";
+    }
+
+    private async Task ChangeAvatar()
+    {
+        isLoading = true;
+        ClearMessages();
+        var req = new UpdateAvatarRequest { AvatarUrl = newAvatar };
+        var res = await Api.PutAsync<UpdateAvatarRequest, object>("/api/profile/avatar", req);
+        
+        isLoading = false;
+        if (res.Result.IsSuccess)
+        {
+            profileDto.AvatarUrl = newAvatar;
+            showAvatarInput = false;
+            successMessage = Loc[res.Result.Message ?? ""] ?? "Profil resmi güncellendi.";
+        }
+        else
+        {
+            errorMessage = Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
+        }
+    }
+
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+
+    private async Task DoLogout()
+    {
+        await JS.InvokeVoidAsync("localStorage.removeItem", "authToken");
+        await JS.InvokeVoidAsync("localStorage.removeItem", "username");
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+    
+    private void ClearMessages()
+    {
+        errorMessage = "";
+        successMessage = "";
+    }
+    
+    private async Task ChangeUsername()
+    {
+        isLoading = true;
+        ClearMessages();
+        var req = new UpdateUsernameRequest { NewUsername = newUsername };
+        var res = await Api.PutAsync<UpdateUsernameRequest, object>("/api/profile/username", req);
+        
+        isLoading = false;
+        if (res.Result.IsSuccess)
+        {
+            successMessage = Loc[res.Result.Message ?? ""] ?? "Kullanıcı adı güncellendi.";
+            profileDto.Username = newUsername;
+            await JS.InvokeVoidAsync("localStorage.setItem", "username", profileDto.Username);
+        }
+        else
+        {
+            errorMessage = Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
+        }
+    }
+
+    private async Task ChangePassword()
+    {
+        isLoading = true;
+        ClearMessages();
+        var req = new UpdatePasswordRequest { CurrentPassword = currentPassword, NewPassword = newPassword };
+        var res = await Api.PutAsync<UpdatePasswordRequest, object>("/api/profile/password", req);
+        
+        isLoading = false;
+        if (res.Result.IsSuccess)
+        {
+            successMessage = Loc[res.Result.Message ?? ""] ?? "Şifre güncellendi.";
+            currentPassword = "";
+            newPassword = "";
+        }
+        else
+        {
+            errorMessage = Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
+        }
+    }
+
+    private async Task DeleteAccount()
+    {
+        bool confirm = await JS.InvokeAsync<bool>("confirm", "Hesabınızı silmek istediğinize emin misiniz? Bu işlem geri alınamaz!");
+        if (!confirm) return;
+        
+        isLoading = true;
+        var res = await Api.DeleteAsync<object>("/api/profile");
+        
+        if (res.Result.IsSuccess)
+        {
+            await DoLogout();
+        }
+        else
+        {
+            errorMessage = Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
+            isLoading = false;
+        }
+    }
+}

@@ -1,0 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using NelerOluyor.Models.Entities;
+
+namespace NelerOluyor.Models;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<User> Users { get; set; } = null!;
+    public DbSet<UserDetail> UserDetails { get; set; } = null!;
+    public DbSet<Comment> Comments { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        
+        // Setup table configs
+        modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.Detail)
+            .WithOne(d => d.User)
+            .HasForeignKey<UserDetail>(d => d.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        modelBuilder.Entity<Comment>().HasIndex(c => c.Url);
+    }
+}

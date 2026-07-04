@@ -1,0 +1,55 @@
+@page "/discover"
+@implements IDisposable
+@inject ApiClient Api
+
+<div class="view view--col animate-fadeIn" style="padding: 16px; overflow-y: auto;">
+  <div style="margin-bottom: 20px;">
+    <h2 class="state-title">@Loc["DiscoverTitle"]</h2>
+    <p class="state-desc">@Loc["DiscoverDesc"]</p>
+  </div>
+  
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    @if (isLoading)
+    {
+        <NelerOluyor.Frontend.Components.Loader />
+    }
+    else if (discoverUrls.Count == 0)
+    {
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 20px;">Henüz keşfedilecek bir sayfa yok.</div>
+    }
+    else
+    {
+        @foreach (var item in discoverUrls)
+        {
+            <div class="comment-card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; cursor: pointer;">
+              <div style="display: flex; flex-direction: column; gap: 4px; overflow: hidden;">
+                <span style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@item.Url</span>
+                <span style="font-size: 11px; color: var(--text-secondary);">@item.CommentCount Yorum</span>
+              </div>
+              <div style="background: rgba(138, 180, 248, 0.1); color: var(--accent-color); padding: 4px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; white-space: nowrap;">
+                🔥 @(item.TotalUpvotes + item.CommentCount)
+              </div>
+            </div>
+        }
+    }
+  </div>
+</div>
+
+@code {
+    private List<DiscoverDto> discoverUrls = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Loc.OnChange += StateHasChanged;
+        
+        var response = await Api.GetAsync<List<DiscoverDto>>("/api/comments/discover");
+        if (response.Result.IsSuccess && response.Value != null)
+        {
+            discoverUrls = response.Value;
+        }
+        isLoading = false;
+    }
+
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+}

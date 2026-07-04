@@ -1,0 +1,98 @@
+@page "/register"
+@implements IDisposable
+@inject ApiClient Api
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<div class="view view--col animate-fadeIn" style="padding: 20px; overflow-y: auto;">
+  
+  <div style="max-width: 320px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
+    
+    <div style="text-align: center; margin-bottom: 12px; margin-top: 10px;">
+      <h2 class="state-title" style="font-size: 26px; background: linear-gradient(90deg, var(--accent-color), #b185ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;">
+        @Loc["RegisterTitle"]
+      </h2>
+      <p class="state-desc" style="font-size: 13px;">@Loc["RegisterDesc"]</p>
+    </div>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div style="background: rgba(255, 82, 82, 0.1); color: #ff5252; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; border: 1px solid rgba(255, 82, 82, 0.3);">
+            @errorMessage
+        </div>
+    }
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <input type="email" @bind="registerModel.Email" @bind:event="oninput" class="compose-input" style="height: 44px; padding: 12px;" placeholder="@Loc["Email"]" aria-label="@Loc["Email"]" />
+      
+      <div style="display: flex; gap: 8px;">
+          <input type="text" @bind="registerModel.Username" @bind:event="oninput" class="compose-input" style="height: 44px; padding: 12px; flex: 1;" placeholder="@Loc["Username"]" aria-label="@Loc["Username"]" />
+          <button type="button" @onclick="GenerateRandomUsername" class="btn-icon" style="height: 44px; width: 44px; border: 1px solid var(--border-light); background: var(--bg-element);" title="Rastgele İsim Üret">
+              <span aria-hidden="true">🎲</span>
+          </button>
+      </div>
+      
+      <input type="password" @bind="registerModel.Password" @bind:event="oninput" @onkeydown="HandleKeyDown" class="compose-input" style="height: 44px; padding: 12px;" placeholder="@Loc["Password"]" aria-label="@Loc["Password"]" />
+      
+      <button class="btn btn--primary" style="width: 100%; justify-content: center; height: 44px; margin-top: 8px; font-weight: 600; font-size: 14px;" @onclick="DoRegister" disabled="@isLoading">
+        @Loc["Register"]
+      </button>
+      
+      <div style="text-align: center; margin-top: 16px; font-size: 13px;">
+        <span style="color: var(--text-secondary);">@Loc["AlreadyHaveAccount"]</span>
+        <a href="/login" style="color: var(--accent-color); font-weight: 700; text-decoration: none; margin-left: 6px;">@Loc["LoginBtn"]</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+    private RegisterRequest registerModel = new();
+    private bool isLoading = false;
+    private string errorMessage = string.Empty;
+
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+
+    private async Task GenerateRandomUsername()
+    {
+        var response = await Api.GetAsync<string>("/api/auth/generate-username");
+        if (response.Result.IsSuccess && response.Value != null)
+        {
+            registerModel.Username = response.Value;
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await DoRegister();
+        }
+    }
+
+    private async Task DoRegister()
+    {
+        if (string.IsNullOrWhiteSpace(registerModel.Username) || string.IsNullOrWhiteSpace(registerModel.Email) || string.IsNullOrWhiteSpace(registerModel.Password))
+        {
+            errorMessage = Loc["InvalidCredentials"] ?? "Lütfen tüm alanları doldurun.";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        
+        var response = await Api.PostAsync<RegisterRequest, object>("/api/auth/register", registerModel);
+        
+        isLoading = false;
+
+        if (response.Result.IsSuccess)
+        {
+            Nav.NavigateTo("/login");
+        }
+        else
+        {
+            errorMessage = Loc[response.Result.Message ?? "Error"] ?? response.Result.Message ?? "Bir hata oluştu.";
+        }
+    }
+}

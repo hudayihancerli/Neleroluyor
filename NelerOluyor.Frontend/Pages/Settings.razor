@@ -1,0 +1,43 @@
+@page "/settings"
+@implements IDisposable
+
+<div class="view view--col animate-fadeIn" style="padding: 20px; overflow-y: auto;">
+  <div style="display: flex; align-items: center; margin-bottom: 24px; gap: 12px;">
+    <button class="btn-icon" @onclick='() => Nav.NavigateTo("/profile")' aria-label="Geri Dön">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div>
+      <h2 class="state-title" style="margin: 0;">@Loc["SettingsTitle"]</h2>
+      <p class="state-desc">@Loc["SettingsDesc"]</p>
+    </div>
+  </div>
+  
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <div style="background: var(--bg-element); padding: 12px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-weight: 600;">@Loc["Theme"]</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">Görünüm ayarları</div>
+      </div>
+      <select class="sort-select" style="padding: 4px 10px;" aria-label="@Loc["Theme"]">
+        <option>@Loc["ThemeDark"]</option>
+        <option>@Loc["ThemeLight"]</option>
+      </select>
+    </div>
+    
+    <div style="background: var(--bg-element); padding: 12px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-weight: 600;">@Loc["NavNotifications"]</div>
+        <div style="font-size: 11px; color: var(--text-secondary);">Anlık bildirimler</div>
+      </div>
+      <!-- Fake Toggle Switch -->
+      <div style="width: 32px; height: 18px; background: var(--accent-color); border-radius: 10px; position: relative; cursor: pointer;">
+        <div style="width: 14px; height: 14px; background: #000; border-radius: 50%; position: absolute; right: 2px; top: 2px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    public void Dispose() { Loc.OnChange -= StateHasChanged; }
+}
