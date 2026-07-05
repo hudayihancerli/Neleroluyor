@@ -3,4 +3,5 @@
   <Project Path="NelerOluyor.Frontend/NelerOluyor.Frontend.csproj" />
   <Project Path="NelerOluyor.Models/NelerOluyor.Models.csproj" />
   <Project Path="NelerOluyor.Shared/NelerOluyor.Shared.csproj" />
+  <Project Path="NelerOluyor.Test/NelerOluyor.Test.csproj" />
 </Solution>

@@ -555,6 +555,8 @@ finally
     NLog.LogManager.Shutdown();
 }
 
+public partial class Program { }
+
 // ── HELPERS & INFRASTRUCTURE ──
 
 public static class ResponseHelper
