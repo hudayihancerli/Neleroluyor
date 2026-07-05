@@ -1,6 +1,0 @@
-@NelerOluyor.Backend_HostAddress = http://localhost:5117
-
-GET {{NelerOluyor.Backend_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

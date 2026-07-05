@@ -4,16 +4,10 @@ using Microsoft.Extensions.Options;
 
 namespace NelerOluyor.Backend.Services;
 
-public class EmailService : IEmailService
+public class EmailService(IOptions<SmtpSettings> smtpSettings, ILogger<EmailService> logger)
+    : IEmailService
 {
-    private readonly SmtpSettings _smtpSettings;
-    private readonly ILogger<EmailService> _logger;
-
-    public EmailService(IOptions<SmtpSettings> smtpSettings, ILogger<EmailService> logger)
-    {
-        _smtpSettings = smtpSettings.Value;
-        _logger = logger;
-    }
+    private readonly SmtpSettings _smtpSettings = smtpSettings.Value;
 
     public async Task SendEmailAsync(string to, string subject, string body)
     {
@@ -21,7 +15,7 @@ public class EmailService : IEmailService
         {
             if (string.IsNullOrEmpty(_smtpSettings.Host))
             {
-                _logger.LogWarning("SMTP Host is not configured. Email to {to} was skipped. Body: {body}", to, body);
+                logger.LogWarning("SMTP Host is not configured. Email to {to} was skipped. Body: {body}", to, body);
                 return; // mock mode
             }
 
@@ -39,11 +33,11 @@ public class EmailService : IEmailService
             smtpClient.EnableSsl = _smtpSettings.EnableSsl;
 
             await smtpClient.SendMailAsync(mailMessage);
-            _logger.LogInformation("Email successfully sent to: {to}", to);
+            logger.LogInformation("Email successfully sent to: {to}", to);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending email to {to}", to);
+            logger.LogError(ex, "Error sending email to {to}", to);
             throw;
         }
     }

@@ -1,6 +1,0 @@
-2026-07-05 00:43:02.4524 Error Error has been raised. Exception: NLog.NLogConfigurationException: 'FileTarget' cannot assign unknown property 'enableArchiveFileCompression'='True'
-   at NLog.Config.LoggingConfigurationParser.SetPropertyValueFromString[T](T targetObject, String propertyName, String propertyValue, ValidatedConfigurationElement element)
-2026-07-05 00:43:09.8787 Error Error has been raised. Exception: NLog.NLogConfigurationException: 'FileTarget' cannot assign unknown property 'enableArchiveFileCompression'='True'
-   at NLog.Config.LoggingConfigurationParser.SetPropertyValueFromString[T](T targetObject, String propertyName, String propertyValue, ValidatedConfigurationElement element)
-2026-07-05 00:43:26.7957 Error Error has been raised. Exception: NLog.NLogConfigurationException: 'FileTarget' cannot assign unknown property 'enableArchiveFileCompression'='True'
-   at NLog.Config.LoggingConfigurationParser.SetPropertyValueFromString[T](T targetObject, String propertyName, String propertyValue, ValidatedConfigurationElement element)
