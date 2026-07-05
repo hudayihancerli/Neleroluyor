@@ -1,5 +1,7 @@
 @page "/notifications"
 @implements IDisposable
+@inject ApiClient Api
+@inject NavigationManager Nav
 
 <div class="view view--col animate-fadeIn" style="padding: 16px; overflow-y: auto;">
   <div style="margin-bottom: 20px;">
@@ -8,12 +10,63 @@
   </div>
   
   <div style="display: flex; flex-direction: column; gap: 8px;">
-    <!-- Future: Load real notifications -->
-    <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 20px;">Henüz bildiriminiz yok.</div>
+    @if (isLoading)
+    {
+        <div style="text-align: center; padding: 20px;"><span class="btn-spinner"></span></div>
+    }
+    else if (notifications.Count == 0)
+    {
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 20px;">Henüz bildiriminiz yok.</div>
+    }
+    else
+    {
+        @foreach (var notif in notifications)
+        {
+            <div class="comment-card" style="padding: 12px; cursor: pointer; border-left: 3px solid @(notif.IsRead ? "transparent" : "var(--primary)");" @onclick="() => OnNotificationClick(notif)">
+                <div style="font-weight: 600; font-size: 13px; color: var(--text-primary); margin-bottom: 4px;">@notif.Message</div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
+                    <span>@notif.Type</span>
+                    <span>@notif.CreatedAt.ToString("g")</span>
+                </div>
+            </div>
+        }
+    }
   </div>
 </div>
 
 @code {
-    protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
+    private List<NotificationDto> notifications = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync() 
+    { 
+        Loc.OnChange += StateHasChanged;
+        await LoadNotifications();
+    }
+    
+    private async Task LoadNotifications()
+    {
+        isLoading = true;
+        var res = await Api.GetAsync<List<NotificationDto>>("/api/notifications");
+        isLoading = false;
+        if (res.Result.IsSuccess && res.Value != null)
+        {
+            notifications = res.Value;
+        }
+    }
+    
+    private async Task OnNotificationClick(NotificationDto notif)
+    {
+        if (!notif.IsRead)
+        {
+            notif.IsRead = true;
+            await Api.PutAsync<object, object>($"/api/notifications/{notif.Id}/read", new {});
+        }
+        if (!string.IsNullOrEmpty(notif.Url))
+        {
+            Nav.NavigateTo($"/?url={Uri.EscapeDataString(notif.Url)}");
+        }
+    }
+
     public void Dispose() { Loc.OnChange -= StateHasChanged; }
 }

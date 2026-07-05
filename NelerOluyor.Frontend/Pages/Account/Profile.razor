@@ -6,14 +6,19 @@
 
 <div class="view view--col animate-fadeIn" style="padding: 20px; overflow-y: auto;">
   <div style="text-align: center; margin-bottom: 24px;">
-    <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--bg-element); display: inline-flex; justify-content: center; align-items: center; font-size: 24px; margin: 0 auto 8px auto; border: 1px solid var(--border-light); cursor: pointer;" @onclick="ToggleAvatarInput">
-      <span aria-hidden="true">@(string.IsNullOrEmpty(profileDto.AvatarUrl) ? "👤" : profileDto.AvatarUrl)</span>
+    <div style="position: relative; display: inline-block;">
+      <div style="width: 80px; height: 80px; border-radius: 24px; background: var(--bg-element); display: inline-flex; justify-content: center; align-items: center; font-size: 32px; margin: 0 auto 8px auto; border: 2px solid var(--border-light); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden;" @onclick="ToggleAvatarInput">
+        <span aria-hidden="true" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">@(string.IsNullOrEmpty(profileDto.AvatarUrl) ? (string.IsNullOrEmpty(profileDto.Username) ? "👤" : profileDto.Username.Substring(0, 1).ToUpper()) : profileDto.AvatarUrl)</span>
+      </div>
+      <div style="position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" @onclick="ToggleAvatarInput">
+         <span aria-hidden="true">✏️</span>
+      </div>
     </div>
     
     @if (showAvatarInput)
     {
         <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
-            <input type="text" @bind="newAvatar" class="compose-input" style="height: 32px; padding: 8px; max-width: 150px; text-align: center;" placeholder="Emoji veya Metin" />
+            <input type="text" @bind="newAvatar" maxlength="2" class="compose-input" style="height: 32px; padding: 8px; max-width: 100px; text-align: center;" placeholder="Emoji (Maks 2)" />
             <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px;" @onclick="ChangeAvatar" disabled="@isLoading">@Loc["Save"]</button>
         </div>
     }
@@ -41,9 +46,14 @@
     <div style="background: var(--bg-element); padding: 12px; border-radius: var(--radius-md);">
       <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">@Loc["ChangeUsername"]</div>
       <div style="display: flex; gap: 8px;">
-        <input type="text" @bind="newUsername" class="compose-input" style="height: 32px; padding: 8px; flex: 1;" placeholder="@Loc["NewUsername"]" aria-label="@Loc["NewUsername"]" />
-        <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px;" @onclick="ChangeUsername" disabled="@isLoading">@Loc["Save"]</button>
+        <input type="text" @bind="newUsername" @bind:event="oninput" class="compose-input" style="height: 32px; padding: 8px; flex: 1;" placeholder="@Loc["NewUsername"]" aria-label="@Loc["NewUsername"]" />
+        <button class="btn btn--ghost" style="height: 32px; width: 32px; padding: 0; display: flex; justify-content: center; align-items: center; font-size: 16px;" @onclick="GenerateRandomUsername" title="Rastgele Zar">🎲</button>
+        <button class="btn btn--primary" style="height: 32px; padding: 0 12px; font-size: 11px;" @onclick="ChangeUsername" disabled="@(isLoading || !IsUsernameValid(newUsername))">@Loc["Save"]</button>
       </div>
+      @if (!string.IsNullOrEmpty(newUsername) && !IsUsernameValid(newUsername))
+      {
+         <div style="color: var(--danger); font-size: 11px; margin-top: 8px;">Kullanıcı adı harf, rakam, '_' veya '.' içerebilir ve 3-20 karakter uzunluğunda olmalıdır.</div>
+      }
     </div>
     
     <!-- Şifre Değiştirme -->
@@ -58,18 +68,45 @@
     
     <!-- Aksiyonlar -->
     <div style="display: flex; flex-direction: column; gap: 8px;">
-      <button class="btn btn--ghost" style="justify-content: space-between; width: 100%;">
+      <button class="btn btn--ghost" style="justify-content: space-between; width: 100%;" @onclick="ToggleMyComments">
         <span><span aria-hidden="true">📝</span> @Loc["MyComments"]</span>
-        <span style="color: var(--text-muted);" aria-hidden="true">❯</span>
+        <span style="color: var(--text-muted);" aria-hidden="true">@(showMyComments ? "▼" : "❯")</span>
       </button>
+      
+      @if (showMyComments)
+      {
+          <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-md); max-height: 250px; overflow-y: auto;">
+              @if (isLoadingComments)
+              {
+                  <div style="text-align: center; padding: 12px;"><span class="btn-spinner"></span></div>
+              }
+              else if (myComments.Count == 0)
+              {
+                  <div style="text-align: center; color: var(--text-muted); font-size: 12px;">Henüz yorum yapmadınız.</div>
+              }
+              else
+              {
+                  @foreach (var c in myComments)
+                  {
+                      <div style="padding: 8px; border-bottom: 1px solid var(--border-light); font-size: 12px; cursor: pointer;" @onclick="@(() => Nav.NavigateTo($"/?url={Uri.EscapeDataString(c.Url)}"))">
+                          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                              <span style="color: var(--accent-color); font-weight: 600;">@c.Url</span>
+                              <span style="color: var(--text-muted); font-size: 10px;">@c.CreatedAt.ToString("g")</span>
+                          </div>
+                          <div style="color: var(--text-secondary);">@c.Content</div>
+                      </div>
+                  }
+              }
+          </div>
+      }
     </div>
     
     <!-- Çıkış ve Hesap Silme -->
-    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
-      <button class="btn btn--ghost" style="width: 100%; border-color: rgba(255, 255, 255, 0.1);" @onclick='DoLogout'>
+    <div style="margin-top: 16px; display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px;">
+      <button class="btn btn--ghost" style="flex: 1; border-color: rgba(255, 255, 255, 0.1);" @onclick='DoLogout'>
         Çıkış Yap
       </button>
-      <button class="btn btn--ghost" style="width: 100%; color: var(--danger); border-color: rgba(242, 139, 130, 0.2);" @onclick='DeleteAccount' disabled="@isLoading">
+      <button class="btn btn--ghost" style="flex: 1; color: var(--danger); border-color: rgba(242, 139, 130, 0.2);" @onclick='DeleteAccount' disabled="@isLoading">
         Hesabımı Sil
       </button>
     </div>
@@ -88,6 +125,10 @@
     
     private bool showAvatarInput = false;
     private string newAvatar = "";
+    
+    private bool showMyComments = false;
+    private bool isLoadingComments = false;
+    private List<CommentDto> myComments = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -131,6 +172,22 @@
         }
     }
 
+    private async Task ToggleMyComments()
+    {
+        showMyComments = !showMyComments;
+        if (showMyComments && myComments.Count == 0)
+        {
+            isLoadingComments = true;
+            var res = await Api.GetAsync<List<CommentDto>>("/api/profile/mycomments");
+            isLoadingComments = false;
+            
+            if (res.Result.IsSuccess && res.Value != null)
+            {
+                myComments = res.Value;
+            }
+        }
+    }
+
     public void Dispose() { Loc.OnChange -= StateHasChanged; }
 
     private async Task DoLogout()
@@ -148,6 +205,8 @@
     
     private async Task ChangeUsername()
     {
+        if (!IsUsernameValid(newUsername)) return;
+        
         isLoading = true;
         ClearMessages();
         var req = new UpdateUsernameRequest { NewUsername = newUsername };
@@ -156,15 +215,32 @@
         isLoading = false;
         if (res.Result.IsSuccess)
         {
-            successMessage = Loc[res.Result.Message ?? ""] ?? "Kullanıcı adı güncellendi.";
+            successMessage = (string?)Loc[res.Result.Message ?? ""] ?? "Kullanıcı adı güncellendi.";
             profileDto.Username = newUsername;
+            newUsername = "";
             await JS.InvokeVoidAsync("localStorage.setItem", "username", profileDto.Username);
         }
         else
         {
-            errorMessage = Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
+            errorMessage = (string?)Loc[res.Result.Message ?? "Error"] ?? res.Result.Message ?? "Hata";
         }
     }
+
+    private void GenerateRandomUsername()
+    {
+        var adjectives = new[] { "cool", "super", "hizli", "gizemli", "harika", "zeki", "cilgin", "tatli", "ucan", "efsane" };
+        var nouns = new[] { "kedi", "kaplan", "kus", "gezgin", "kahraman", "ninja", "yolcu", "bulut", "yildiz", "sovalye" };
+        var rnd = new Random();
+        newUsername = $"{adjectives[rnd.Next(adjectives.Length)]}_{nouns[rnd.Next(nouns.Length)]}{rnd.Next(10, 99)}";
+    }
+
+    private bool IsUsernameValid(string username)
+    {
+        if (string.IsNullOrWhiteSpace(username)) return false;
+        if (username.Length < 3 || username.Length > 20) return false;
+        return System.Text.RegularExpressions.Regex.IsMatch(username, @"^[a-zA-Z0-9_.]+$");
+    }
+
 
     private async Task ChangePassword()
     {

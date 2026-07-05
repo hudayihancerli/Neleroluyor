@@ -21,7 +21,7 @@
     {
         @foreach (var item in discoverUrls)
         {
-            <div class="comment-card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; cursor: pointer;">
+            <div class="comment-card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; cursor: pointer;" @onclick="@(() => Nav.NavigateTo($"/?url={Uri.EscapeDataString(item.Url)}"))">
               <div style="display: flex; flex-direction: column; gap: 4px; overflow: hidden;">
                 <span style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@item.Url</span>
                 <span style="font-size: 11px; color: var(--text-secondary);">@item.CommentCount Yorum</span>

@@ -34,7 +34,7 @@
     <span class="comments-hdr-count" aria-live="polite">@comments.Count</span>
   </div>
   <div class="sort-wrapper">
-    <select class="sort-select" aria-label="Yorum Sıralama Seçenekleri">
+    <select class="sort-select" aria-label="Yorum Sıralama Seçenekleri" value="@sortBy" @onchange="OnSortChanged">
       <option value="newest">@Loc["SortNewest"]</option>
       <option value="popular">@Loc["SortPopular"]</option>
     </select>
@@ -63,31 +63,94 @@
                 <div class="comment-username">@comment.Username</div>
                 <div class="comment-time">@comment.CreatedAt.ToString("g")</div>
               </div>
-              <button class="btn-icon" style="width: 24px; height: 24px;" aria-label="Seçenekler" @onclick="() => showReportModal = true">
+              <button class="btn-icon" style="width: 24px; height: 24px;" aria-label="Seçenekler" @onclick="() => OpenReportModal(comment)">
                 <span aria-hidden="true">⋮</span>
               </button>
             </div>
             <div class="comment-body">@comment.Content</div>
-            <div class="comment-actions">
-              <button class="action-btn">👍 <span class="vote-count">@comment.Upvotes</span></button>
-              <button class="action-btn">👎 <span class="vote-count">@comment.Downvotes</span></button>
+            <div class="comment-actions" style="display: flex; gap: 4px; flex-wrap: wrap;">
+              @foreach (var reaction in comment.Reactions)
+              {
+                  <button class="action-btn @(reaction.DidIReact ? "active" : "")" @onclick="() => VoteComment(comment, reaction.Emoji)">
+                      @reaction.Emoji <span class="vote-count">@reaction.Count</span>
+                  </button>
+              }
+              
+              <!-- Standart Emojiler (Eğer listede yoksa) -->
+              @foreach (var defaultEmoji in new[] { "👍", "👎", "😂", "😡", "😲", "😢" })
+              {
+                  if (!comment.Reactions.Any(r => r.Emoji == defaultEmoji))
+                  {
+                      <button class="action-btn" style="opacity: 0.6;" @onclick="() => VoteComment(comment, defaultEmoji)">
+                          @defaultEmoji
+                      </button>
+                  }
+              }
+
+              <!-- Özel Emoji Seçici -->
+              <div style="position: relative; display: inline-block;">
+                  <button class="action-btn" style="background: var(--bg-element); border-radius: var(--radius-pill); padding: 4px 10px;" @onclick="() => ToggleEmojiPicker(comment.Id)">
+                      <span style="font-size: 13px; color: var(--text-muted);">+</span>
+                  </button>
+                  
+                  @if (activeEmojiPickerCommentId == comment.Id)
+                  {
+                      <div class="emoji-picker" style="position: absolute; bottom: 100%; left: 0; margin-bottom: 8px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 8px; box-shadow: var(--elevation-2); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 10;">
+                          @foreach (var e in pickerEmojis)
+                          {
+                              <button class="btn-icon" style="width: 28px; height: 28px; font-size: 16px;" @onclick="() => VoteComment(comment, e)">@e</button>
+                          }
+                      </div>
+                  }
+              </div>
             </div>
+          </div>
+      }
+      
+      @if (hasMore)
+      {
+          <div style="text-align: center; margin-top: 12px;">
+              <button class="btn btn--ghost" @onclick="LoadMore" disabled="@isLoadingMore">
+                  @if (isLoadingMore)
+                  {
+                      <span class="btn-spinner"></span>
+                  }
+                  else
+                  {
+                      <span>@Loc["LoadMore"]</span>
+                  }
+              </button>
           </div>
       }
   }
 </div>
 
-<NelerOluyor.Frontend.Components.ReportModal @bind-IsVisible="showReportModal" IsMyComment="false" />
+<NelerOluyor.Frontend.Components.ReportModal @bind-IsVisible="showReportModal" IsMyComment="@(selectedComment?.Username == Username)" CommentId="@(selectedComment?.Id ?? Guid.Empty)" OnActionCompleted="ReloadComments" />
 
 @code {
+    [SupplyParameterFromQuery(Name = "url")]
+    public string? QueryUrl { get; set; }
+
     private string Username { get; set; } = "";
     private bool showReportModal = false;
+    private CommentDto? selectedComment;
     private string newCommentContent = "";
     private string currentUrl = "test.com/page"; // Fallback URL
     private List<CommentDto> comments = new();
     private bool isLoading = true;
     private bool isPosting = false;
     private string errorMessage = "";
+    private string sortBy = "newest";
+    private int currentPage = 1;
+    private bool hasMore = true;
+    private bool isLoadingMore = false;
+    
+    private Guid? activeEmojiPickerCommentId = null;
+    private readonly string[] pickerEmojis = new[] {
+        "😀","😂","😅","🥰","😍","😎","🤔","🙄","😴","🤢",
+        "🤮","🤯","🥳","😡","🤬","😈","💀","👽","💩","👻",
+        "👍","👎","👏","🙌","🫶","❤️","💔","🔥","✨","💯"
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -95,31 +158,144 @@
         
         Username = await JS.InvokeAsync<string>("localStorage.getItem", "username") ?? "";
         
-        try
+        if (!string.IsNullOrEmpty(QueryUrl))
         {
-            // For extension context, we could use current URL
-            currentUrl = await JS.InvokeAsync<string>("eval", "window.location.host + window.location.pathname");
+            currentUrl = QueryUrl;
         }
-        catch
+        else
         {
-            // Fallback
+            try
+            {
+                // For extension context, we could use current URL
+                currentUrl = await JS.InvokeAsync<string>("eval", "window.location.host + window.location.pathname");
+            }
+            catch
+            {
+                // Fallback
+            }
         }
 
         await LoadComments();
     }
 
+    private async Task OnSortChanged(ChangeEventArgs e)
+    {
+        sortBy = e.Value?.ToString() ?? "newest";
+        await ReloadComments();
+    }
+
+    private void OpenReportModal(CommentDto comment)
+    {
+        selectedComment = comment;
+        showReportModal = true;
+    }
+
+    private async Task VoteComment(CommentDto comment, string emoji)
+    {
+        if (string.IsNullOrEmpty(Username))
+        {
+            errorMessage = "Oy vermek için giriş yapmalısınız.";
+            return;
+        }
+
+        var req = new VoteRequest { Emoji = emoji };
+        var res = await Api.PostAsync<VoteRequest, object>($"/api/comments/{comment.Id}/vote", req);
+        activeEmojiPickerCommentId = null; // Close picker if open
+        if (res.Result.IsSuccess)
+        {
+            // Instead of manually calculating counts, it's easier to just reload the comments so we get the precise grouped counts.
+            // But reloading all comments resets scroll state. Let's do a partial UI update.
+            var existing = comment.Reactions.FirstOrDefault(r => r.DidIReact);
+            if (existing != null)
+            {
+                if (existing.Emoji == emoji)
+                {
+                    existing.Count--;
+                    existing.DidIReact = false;
+                    if (existing.Count == 0) comment.Reactions.Remove(existing);
+                    return;
+                }
+                else
+                {
+                    existing.Count--;
+                    existing.DidIReact = false;
+                    if (existing.Count == 0) comment.Reactions.Remove(existing);
+                }
+            }
+            
+            var target = comment.Reactions.FirstOrDefault(r => r.Emoji == emoji);
+            if (target != null)
+            {
+                target.Count++;
+                target.DidIReact = true;
+            }
+            else
+            {
+                comment.Reactions.Add(new ReactionDto { Emoji = emoji, Count = 1, DidIReact = true });
+            }
+            
+            // Re-sort by count
+            comment.Reactions = comment.Reactions.OrderByDescending(r => r.Count).ToList();
+        }
+    }
+
+    private async Task CustomEmojiSelected(CommentDto comment, string? emoji)
+    {
+        if (string.IsNullOrWhiteSpace(emoji)) return;
+        await VoteComment(comment, emoji.Trim());
+    }
+
+    private void ToggleEmojiPicker(Guid commentId)
+    {
+        if (activeEmojiPickerCommentId == commentId)
+        {
+            activeEmojiPickerCommentId = null;
+        }
+        else
+        {
+            activeEmojiPickerCommentId = commentId;
+        }
+    }
+
+    private async Task ReloadComments()
+    {
+        currentPage = 1;
+        comments.Clear();
+        hasMore = true;
+        await LoadComments();
+    }
+
     private async Task LoadComments()
     {
-        isLoading = true;
+        if (!hasMore) return;
+        
+        if (currentPage == 1) isLoading = true;
+        else isLoadingMore = true;
+        
         var encodedUrl = Uri.EscapeDataString(currentUrl);
-        var response = await Api.GetAsync<List<CommentDto>>($"/api/comments?url={encodedUrl}");
+        var response = await Api.GetAsync<List<CommentDto>>($"/api/comments?url={encodedUrl}&sort={sortBy}&page={currentPage}&pageSize=10");
         
         if (response.Result.IsSuccess && response.Value != null)
         {
-            comments = response.Value.OrderByDescending(c => c.CreatedAt).ToList();
+            if (response.Value.Count < 10)
+            {
+                hasMore = false;
+            }
+            comments.AddRange(response.Value);
+        }
+        else
+        {
+            hasMore = false;
         }
         
         isLoading = false;
+        isLoadingMore = false;
+    }
+
+    private async Task LoadMore()
+    {
+        currentPage++;
+        await LoadComments();
     }
 
     private async Task PostComment()
@@ -140,7 +316,7 @@
         if (response.Result.IsSuccess)
         {
             newCommentContent = "";
-            await LoadComments();
+            await ReloadComments();
         }
         else
         {

@@ -252,8 +252,8 @@ html, body {
 .compose-user-wrapper {
   display: flex;
   align-items: center;
-  background: var(--bg-element);
-  border: 1px solid transparent;
+  background: var(--bg-base);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding-right: 4px;
   margin-bottom: 8px;
@@ -298,8 +298,8 @@ html, body {
 .compose-input {
   display: block;
   width: 100%;
-  background: var(--bg-element);
-  border: 1px solid transparent;
+  background: var(--bg-base);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-family: var(--font-sans);

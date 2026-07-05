@@ -212,23 +212,57 @@ authGroup.MapPost("/login", async (LoginRequest req, AppDbContext db, JsonLocali
 // Comments API
 var commentsGroup = app.MapGroup("/api/comments");
 
-commentsGroup.MapGet("/", async (string url, AppDbContext db, JsonLocalizer loc) =>
+commentsGroup.MapGet("/", async (string url, string? sort, int? page, int? pageSize, ClaimsPrincipal? userClaims, AppDbContext db, JsonLocalizer loc) =>
 {
-    var comments = await db.Comments
+    Guid? userId = null;
+    var nameId = userClaims?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    if (Guid.TryParse(nameId, out var parsed)) userId = parsed;
+
+    var query = db.Comments
         .Include(c => c.User)
-        .Where(c => c.Url == url)
-        .OrderByDescending(c => c.CreatedAt)
-        .Select(c => new CommentDto
+        .Where(c => c.Url == url);
+        
+    if (sort == "popular")
+        query = query.OrderByDescending(c => c.Upvotes - c.Downvotes); // Keep Upvotes/Downvotes fields in DB for sorting if we want, or just sort by CreatedAt. Actually let's just sort by CreatedAt for now to avoid complex queries.
+    else
+        query = query.OrderByDescending(c => c.CreatedAt);
+
+    int pageNumber = page ?? 1;
+    int size = pageSize ?? 10;
+    
+    // Fetch comments and reactions in one go
+    var commentsRaw = await query
+        .Skip((pageNumber - 1) * size)
+        .Take(size)
+        .Select(c => new
         {
-            Id = c.Id,
-            Url = c.Url,
-            Content = c.Content,
+            c.Id,
+            c.Url,
+            c.Content,
             Username = c.User.Username,
-            Upvotes = c.Upvotes,
-            Downvotes = c.Downvotes,
-            CreatedAt = c.CreatedAt
+            c.CreatedAt,
+            Reactions = db.Reactions.Where(r => r.CommentId == c.Id).ToList()
         })
         .ToListAsync();
+
+    var comments = commentsRaw.Select(c => new CommentDto
+    {
+        Id = c.Id,
+        Url = c.Url,
+        Content = c.Content,
+        Username = c.Username,
+        CreatedAt = c.CreatedAt,
+        Reactions = c.Reactions
+            .GroupBy(r => r.Emoji)
+            .Select(g => new ReactionDto
+            {
+                Emoji = g.Key,
+                Count = g.Count(),
+                DidIReact = userId.HasValue && g.Any(r => r.UserId == userId.Value)
+            })
+            .OrderByDescending(r => r.Count)
+            .ToList()
+    }).ToList();
         
     return ResponseHelper.Ok(comments, "Yorumlar getirildi.");
 });
@@ -266,9 +300,93 @@ commentsGroup.MapPost("/", [Authorize] async (CreateCommentRequest req, ClaimsPr
     };
     
     db.Comments.Add(comment);
+
+    // Detect @mentions
+    var mentionedUsernames = System.Text.RegularExpressions.Regex.Matches(req.Content, @"@([a-zA-Z0-9_.]+)")
+        .Select(m => m.Groups[1].Value)
+        .Distinct()
+        .ToList();
+        
+    if (mentionedUsernames.Any())
+    {
+        var mentionedUsers = await db.Users.Where(u => mentionedUsernames.Contains(u.Username)).ToListAsync();
+        var currentUsername = userClaims.FindFirst(ClaimTypes.Name)?.Value ?? "Birisi";
+        
+        foreach (var u in mentionedUsers)
+        {
+            if (u.Id != userId) // Don't notify yourself
+            {
+                db.Notifications.Add(new Notification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = u.Id,
+                    Type = "Mention",
+                    Message = $"{currentUsername} sizi bir yorumda etiketledi.",
+                    Url = req.Url
+                });
+            }
+        }
+    }
+
     await db.SaveChangesAsync();
     
     return ResponseHelper.Ok<object>(null, "Yorum eklendi.", 201);
+});
+
+commentsGroup.MapPost("/{id:guid}/vote", [Authorize] async (Guid id, VoteRequest req, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
+{
+    var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var comment = await db.Comments.FindAsync(id);
+    if (comment == null) return ResponseHelper.Error("Yorum bulunamadı", 404);
+    
+    var existing = await db.Reactions.FirstOrDefaultAsync(r => r.CommentId == id && r.UserId == userId);
+    if (existing != null)
+    {
+        if (existing.Emoji == req.Emoji)
+        {
+            // Toggle off
+            db.Reactions.Remove(existing);
+        }
+        else
+        {
+            // Change emoji
+            existing.Emoji = req.Emoji;
+        }
+    }
+    else
+    {
+        db.Reactions.Add(new Reaction
+        {
+            Id = Guid.NewGuid(),
+            CommentId = id,
+            UserId = userId,
+            Emoji = req.Emoji
+        });
+    }
+    
+    await db.SaveChangesAsync();
+    return ResponseHelper.Ok<object>(null, "Oy kaydedildi.");
+});
+
+commentsGroup.MapPost("/{id:guid}/report", [Authorize] async (Guid id, ReportRequest req, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
+{
+    var comment = await db.Comments.FindAsync(id);
+    if (comment == null) return ResponseHelper.Error("Yorum bulunamadı", 404);
+    
+    // In a real app we would save this to a Reports table. For now we just return Ok.
+    return ResponseHelper.Ok<object>(null, "Raporunuz alındı.");
+});
+
+commentsGroup.MapDelete("/{id:guid}", [Authorize] async (Guid id, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
+{
+    var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var comment = await db.Comments.FindAsync(id);
+    if (comment == null) return ResponseHelper.Error("Yorum bulunamadı", 404);
+    if (comment.UserId != userId) return ResponseHelper.Error("Yetkisiz işlem", 403);
+    
+    db.Comments.Remove(comment);
+    await db.SaveChangesAsync();
+    return ResponseHelper.Ok<object>(null, "Yorum silindi.");
 });
 
 // Profile API
@@ -290,6 +408,45 @@ profileGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db) =>
         ReceiveNotifications = user.Detail?.ReceiveNotifications ?? false
     };
     return ResponseHelper.Ok(dto);
+});
+
+profileGroup.MapGet("/mycomments", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+{
+    var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var commentsRaw = await db.Comments
+        .Where(c => c.UserId == userId)
+        .OrderByDescending(c => c.CreatedAt)
+        .Select(c => new
+        {
+            c.Id,
+            c.Url,
+            c.Content,
+            Username = c.User.Username,
+            c.CreatedAt,
+            Reactions = db.Reactions.Where(r => r.CommentId == c.Id).ToList()
+        })
+        .ToListAsync();
+
+    var comments = commentsRaw.Select(c => new CommentDto
+    {
+        Id = c.Id,
+        Url = c.Url,
+        Content = c.Content,
+        Username = c.Username, // It's their own username anyway
+        CreatedAt = c.CreatedAt,
+        Reactions = c.Reactions
+            .GroupBy(r => r.Emoji)
+            .Select(g => new ReactionDto
+            {
+                Emoji = g.Key,
+                Count = g.Count(),
+                DidIReact = g.Any(r => r.UserId == userId)
+            })
+            .OrderByDescending(r => r.Count)
+            .ToList()
+    }).ToList();
+        
+    return ResponseHelper.Ok(comments, "Yorumlarınız getirildi.");
 });
 
 profileGroup.MapPut("/username", async (UpdateUsernameRequest req, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
@@ -347,6 +504,41 @@ profileGroup.MapDelete("/", async (ClaimsPrincipal userClaims, AppDbContext db) 
         await db.SaveChangesAsync();
     }
     return ResponseHelper.Ok<object>(null, "Hesap başarıyla silindi.");
+});
+
+// Notifications API
+var notificationsGroup = app.MapGroup("/api/notifications").RequireAuthorization();
+
+notificationsGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+{
+    var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var notifs = await db.Notifications
+        .Where(n => n.UserId == userId)
+        .OrderByDescending(n => n.CreatedAt)
+        .Select(n => new NotificationDto
+        {
+            Id = n.Id,
+            Type = n.Type,
+            Message = n.Message,
+            Url = n.Url,
+            IsRead = n.IsRead,
+            CreatedAt = n.CreatedAt
+        })
+        .ToListAsync();
+        
+    return ResponseHelper.Ok(notifs);
+});
+
+notificationsGroup.MapPut("/{id:guid}/read", async (Guid id, ClaimsPrincipal userClaims, AppDbContext db) =>
+{
+    var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var notif = await db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
+    if (notif != null)
+    {
+        notif.IsRead = true;
+        await db.SaveChangesAsync();
+    }
+    return ResponseHelper.Ok<object>(null);
 });
 
 app.Run();

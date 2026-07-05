@@ -1,3 +1,5 @@
+@inject ApiClient Api
+
 @if (IsVisible)
 {
     <div class="modal-overlay" @onclick="Close">
@@ -7,7 +9,7 @@
                 <h3 style="margin-bottom: 8px; font-size: 16px;">Yorumu Seçenekleri</h3>
                 <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">Bu yoruma ne yapmak istiyorsunuz?</p>
                 <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-                    <button class="btn btn--ghost" style="width: 100%; color: var(--danger); justify-content: flex-start;" @onclick="Close">
+                    <button class="btn btn--ghost" style="width: 100%; color: var(--danger); justify-content: flex-start;" @onclick="DeleteComment" disabled="@isLoading">
                         <span aria-hidden="true">🗑️</span> Yorumumu Kalıcı Olarak Sil
                     </button>
                 </div>
@@ -19,13 +21,13 @@
                 
                 <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-                        <input type="radio" name="report" style="accent-color: var(--accent-color);" /> @Loc["Spam"]
+                        <input type="radio" name="report" style="accent-color: var(--accent-color);" value="Spam" @onchange='(e) => selectedReason = "Spam"' checked="@(selectedReason == "Spam")" /> @Loc["Spam"]
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-                        <input type="radio" name="report" style="accent-color: var(--accent-color);" /> @Loc["Offensive"]
+                        <input type="radio" name="report" style="accent-color: var(--accent-color);" value="Offensive" @onchange='(e) => selectedReason = "Offensive"' checked="@(selectedReason == "Offensive")" /> @Loc["Offensive"]
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--danger);">
-                        <input type="radio" name="report" style="accent-color: var(--danger);" /> @Loc["BlockUser"]
+                        <input type="radio" name="report" style="accent-color: var(--danger);" value="Block" @onchange='(e) => selectedReason = "Block"' checked="@(selectedReason == "Block")" /> @Loc["BlockUser"]
                     </label>
                 </div>
             }
@@ -34,7 +36,7 @@
                 <button class="btn btn--ghost" @onclick="Close">@Loc["Cancel"]</button>
                 @if (!IsMyComment)
                 {
-                    <button class="btn btn--primary" style="background: var(--danger); color: #000;" @onclick="Close">@Loc["ReportBtn"]</button>
+                    <button class="btn btn--primary" style="background: var(--danger); color: #000;" @onclick="SubmitReport" disabled="@isLoading">@Loc["ReportBtn"]</button>
                 }
             </div>
         </div>
@@ -51,10 +53,44 @@
     [Parameter]
     public EventCallback<bool> IsVisibleChanged { get; set; }
     
+    [Parameter]
+    public Guid CommentId { get; set; }
+
+    [Parameter]
+    public EventCallback OnActionCompleted { get; set; }
+
+    private string selectedReason = "Spam";
+    private bool isLoading = false;
+    
     private async Task Close()
     {
         IsVisible = false;
         await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task DeleteComment()
+    {
+        isLoading = true;
+        var res = await Api.DeleteAsync<object>($"/api/comments/{CommentId}");
+        isLoading = false;
+        if (res.Result.IsSuccess)
+        {
+            await Close();
+            await OnActionCompleted.InvokeAsync();
+        }
+    }
+
+    private async Task SubmitReport()
+    {
+        isLoading = true;
+        var req = new NelerOluyor.Shared.DTOs.ReportRequest { Reason = selectedReason };
+        var res = await Api.PostAsync<NelerOluyor.Shared.DTOs.ReportRequest, object>($"/api/comments/{CommentId}/report", req);
+        isLoading = false;
+        if (res.Result.IsSuccess)
+        {
+            await Close();
+            await OnActionCompleted.InvokeAsync();
+        }
     }
     
     protected override void OnInitialized() { Loc.OnChange += StateHasChanged; }
