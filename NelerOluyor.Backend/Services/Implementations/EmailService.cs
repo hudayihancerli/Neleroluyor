@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Options;
+using NelerOluyor.Backend.Settings;
 
-namespace NelerOluyor.Backend.Services;
+namespace NelerOluyor.Backend.Services.Implementations;
 
 public class EmailService(IOptions<SmtpSettings> smtpSettings, ILogger<EmailService> logger)
     : IEmailService

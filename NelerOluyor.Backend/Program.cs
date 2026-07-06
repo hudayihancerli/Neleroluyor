@@ -6,6 +6,8 @@ using NelerOluyor.Backend.Endpoints;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Middlewares;
 using NelerOluyor.Backend.Services;
+using NelerOluyor.Backend.Services.Implementations;
+using NelerOluyor.Backend.Settings;
 using NelerOluyor.Models;
 using NLog;
 using NLog.Web;
@@ -69,7 +71,7 @@ try
     builder.Services.AddSwaggerGen();
 
     // Email Service Registration
-    builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+    builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.Name));
     builder.Services.AddScoped<IEmailService, EmailService>();
 
     var app = builder.Build();
@@ -86,8 +88,6 @@ try
 
     // 5. Localization Middleware
     app.UseJsonLocalization();
-
-    // ── ENDPOINTS ──
 
     app.MapGet("/", (JsonLocalizer loc) => ResponseHelper.Ok<object>(null, loc["WelcomeMessage"]));
 
@@ -109,5 +109,3 @@ finally
     // Ensure to flush and stop internal timers/threads before application-exit (Avoid segmentation fault on Linux)
     LogManager.Shutdown();
 }
-
-public partial class Program { }

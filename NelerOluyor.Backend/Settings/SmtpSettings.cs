@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace NelerOluyor.Backend.Services;
+namespace NelerOluyor.Backend.Settings;
 
 public class SmtpSettings
 {
