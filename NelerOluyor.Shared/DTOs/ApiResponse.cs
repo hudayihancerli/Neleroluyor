@@ -5,6 +5,8 @@ public class ApiResult
     public bool IsSuccess { get; set; }
     public int StatusCode { get; set; }
     public string Message { get; set; } = string.Empty;
+    public string? TraceId { get; set; }
+    public List<string>? Errors { get; set; }
 }
 
 public class ApiResponse<T>
@@ -26,7 +28,7 @@ public class ApiResponse<T>
         };
     }
 
-    public static ApiResponse<T> Error(string message, int statusCode = 400)
+    public static ApiResponse<T> Error(string message, int statusCode = 400, string? traceId = null, List<string>? errors = null)
     {
         return new ApiResponse<T>
         {
@@ -35,7 +37,9 @@ public class ApiResponse<T>
             {
                 IsSuccess = false,
                 StatusCode = statusCode,
-                Message = message
+                Message = message,
+                TraceId = traceId,
+                Errors = errors
             }
         };
     }

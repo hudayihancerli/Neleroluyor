@@ -1,30 +1,48 @@
 using NelerOluyor.Backend.Infrastructure;
+using System.Collections.Frozen;
 
 namespace NelerOluyor.Backend.Middlewares;
 
 public class LocalizationMiddleware(RequestDelegate next)
 {
-    private static readonly string[] SupportedLanguages = ["tr", "en", "de", "es", "fa", "otk", "ru", "zh"];
+    private static readonly FrozenSet<string> SupportedLanguages = new[]
+    {
+        "tr", "tr-tr",
+        "en", "en-us", "en-gb",
+        "de", "de-de",
+        "es", "es-es",
+        "fa", "fa-ir",
+        "otk",
+        "ru", "ru-ru",
+        "zh", "zh-cn", "zh-tw"
+    }.ToFrozenSet();
 
     public async Task InvokeAsync(HttpContext context, IJsonLocalizer localizer)
     {
-        var langHeader = context.Request.Headers.AcceptLanguage.ToString();
         var langCode = "tr";
-        
-        if (!string.IsNullOrEmpty(langHeader))
-        {
-            var requestedLang = langHeader.Split(',')
-                .Select(l => l.Trim().Split(';')[0].Split('-')[0].ToLowerInvariant())
-                .FirstOrDefault(l => SupportedLanguages.Contains(l));
 
-            if (!string.IsNullOrEmpty(requestedLang))
-            {
-                langCode = requestedLang;
-            }
+        var acceptLanguage = context.Request.GetTypedHeaders().AcceptLanguage;
+
+        if (acceptLanguage.Count <= 0)
+        {
+            localizer.SetLanguage(langCode);
+            await next(context);
+            return;
         }
-        
+
+        double maxQuality = -1;
+        foreach (var lang in acceptLanguage)
+        {
+            var segment = lang.Value;
+            if (!segment.HasValue) continue;
+            var q = lang.Quality ?? 1.0;
+            var candidate = segment.Value!.ToLowerInvariant();
+            if (!(q > maxQuality) || !SupportedLanguages.Contains(candidate)) continue;
+            maxQuality = q;
+            langCode = candidate;
+        }
+
         localizer.SetLanguage(langCode);
-        
         await next(context);
     }
 }

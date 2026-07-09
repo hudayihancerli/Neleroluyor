@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<Comment> Comments { get; set; } = null!;
     public DbSet<Reaction> Reactions { get; set; } = null!;
     public DbSet<Notification> Notifications { get; set; } = null!;
+    public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
+    public DbSet<BannedIp> BannedIps { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +24,7 @@ public class AppDbContext : DbContext
         // Setup table configs
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.RefreshToken).IsUnique();
         
         modelBuilder.Entity<User>()
             .HasOne(u => u.Detail)
@@ -31,5 +34,7 @@ public class AppDbContext : DbContext
         
         modelBuilder.Entity<Comment>().HasIndex(c => c.Url);
         modelBuilder.Entity<Reaction>().HasIndex(r => new { r.UserId, r.CommentId }).IsUnique();
+        
+        modelBuilder.Entity<OutboxMessage>().HasIndex(o => o.ProcessedAt);
     }
 }

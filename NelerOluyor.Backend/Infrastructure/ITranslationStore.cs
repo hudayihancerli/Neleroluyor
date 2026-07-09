@@ -1,8 +1,8 @@
-using System.Collections.Generic;
+using System.Collections.Frozen;
 
 namespace NelerOluyor.Backend.Infrastructure;
 
 public interface ITranslationStore
 {
-    Dictionary<string, Dictionary<string, string>> Languages { get; }
+    FrozenDictionary<string, FrozenDictionary<string, string>> Languages { get; }
 }

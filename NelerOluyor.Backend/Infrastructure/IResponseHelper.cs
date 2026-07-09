@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Http;
-
 namespace NelerOluyor.Backend.Infrastructure;
 
 public interface IResponseHelper
@@ -30,5 +28,5 @@ public interface IResponseHelper
     IResult GatewayTimeout(string message = "Gateway Timeout");
 
     IResult Success<T>(T? value, string message = "Success", int statusCode = 200);
-    IResult Error(string message, int statusCode = 400);
+    IResult Error(string message, int statusCode = 400, string? traceId = null, List<string>? errors = null);
 }
