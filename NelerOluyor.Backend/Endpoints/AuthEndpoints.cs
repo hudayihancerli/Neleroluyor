@@ -1,45 +1,43 @@
-using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Services;
 using NelerOluyor.Models;
 using NelerOluyor.Models.Entities;
 using NelerOluyor.Shared.DTOs;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace NelerOluyor.Backend.Endpoints;
 
-public static class AuthEndpoints
+public class AuthEndpoints : IEndpoint
 {
-    public static void MapAuthEndpoints(this IEndpointRouteBuilder app, IConfiguration configuration)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        var configuration = app.ServiceProvider.GetRequiredService<IConfiguration>();
         var authGroup = app.MapGroup("/api/auth");
         
         var tokenSection = configuration.GetSection("Token");
         var jwtKey = tokenSection["SecurityKey"] ?? "VerySecretAndLongKeyNelerOluyor123456789";
         var jwtIssuer = tokenSection["Issuer"] ?? "NelerOluyor";
 
-        authGroup.MapGet("/generate-username", () => 
+        authGroup.MapGet("/generate-username", (IResponseHelper res) => 
         {
             var random = new Random();
-            return ResponseHelper.Ok($"user_{random.Next(10000, 99999)}", "Username generated.");
+            return res.Ok($"user_{random.Next(10000, 99999)}", "Username generated.");
         });
 
-        authGroup.MapPost("/forgot-password", async (ForgotPasswordRequest req, AppDbContext db, IEmailService emailService, JsonLocalizer loc) =>
+        authGroup.MapPost("/forgot-password", async (ForgotPasswordRequest req, AppDbContext db, IEmailService emailService, IJsonLocalizer loc, IResponseHelper res) =>
         {
             var user = await db.Users.Include(u => u.Detail).FirstOrDefaultAsync(u => u.Email == req.Email);
             if (user == null)
             {
                 // Güvenlik gereği her halükarda başarılı dön.
-                return ResponseHelper.Ok<object>(null, "Kod gönderildi.");
+                return res.Ok<object>(null, "Kod gönderildi.");
             }
             
             // Rastgele 6 haneli kod
@@ -54,15 +52,15 @@ public static class AuthEndpoints
             // Mail gönder
             await emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
             
-            return ResponseHelper.Ok<object>(null, "Kod gönderildi.");
+            return res.Ok<object>(null, "Kod gönderildi.");
         });
 
-        authGroup.MapPost("/reset-password", async (VerifyResetCodeRequest req, AppDbContext db, JsonLocalizer loc) =>
+        authGroup.MapPost("/reset-password", async (VerifyResetCodeRequest req, AppDbContext db, IJsonLocalizer loc, IResponseHelper res) =>
         {
             var user = await db.Users.Include(u => u.Detail).FirstOrDefaultAsync(u => u.Email == req.Email);
             if (user == null || user.Detail?.ResetCode != req.Code || user.Detail?.ResetCodeExpires < DateTime.UtcNow)
             {
-                return ResponseHelper.Error(loc["InvalidCode"] ?? "Geçersiz veya süresi dolmuş kod.", 400);
+                return res.Error(loc["InvalidCode"]);
             }
             
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword);
@@ -73,13 +71,13 @@ public static class AuthEndpoints
             }
             await db.SaveChangesAsync();
             
-            return ResponseHelper.Ok<object>(null, "Şifre güncellendi.");
+            return res.Ok<object>(null, "Şifre güncellendi.");
         });
 
-        authGroup.MapPost("/register", async (RegisterRequest req, AppDbContext db, JsonLocalizer loc) =>
+        authGroup.MapPost("/register", async (RegisterRequest req, AppDbContext db, IJsonLocalizer loc, IResponseHelper res) =>
         {
             if (await db.Users.AnyAsync(u => u.Username == req.Username))
-                return ResponseHelper.Error(loc["UsernameTaken"], 400);
+                return res.Error(loc["UsernameTaken"]);
                 
             var user = new User
             {
@@ -97,17 +95,17 @@ public static class AuthEndpoints
             db.Users.Add(user);
             await db.SaveChangesAsync();
             
-            return ResponseHelper.Ok<object>(null, "Kayıt başarılı.");
+            return res.Ok<object>(null, "Kayıt başarılı.");
         });
 
-        authGroup.MapPost("/login", async (LoginRequest req, AppDbContext db, JsonLocalizer loc) =>
+        authGroup.MapPost("/login", async (LoginRequest req, AppDbContext db, IJsonLocalizer loc, IResponseHelper res) =>
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.Username == req.UsernameOrEmail || u.Email == req.UsernameOrEmail);
             if (user == null || !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
             {
                 var isEmail = req.UsernameOrEmail.Contains('@');
                 var errorMsg = isEmail ? loc["InvalidEmailOrPassword"] : loc["InvalidUsernameOrPassword"];
-                return ResponseHelper.Error(errorMsg, 401);
+                return res.Error(errorMsg, 401);
             }
                 
             var claims = new[]
@@ -127,7 +125,7 @@ public static class AuthEndpoints
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
             var authRes = new AuthResponse { Token = tokenString, Username = user.Username };
             
-            return ResponseHelper.Ok(authRes, "Giriş başarılı.");
+            return res.Ok(authRes, "Giriş başarılı.");
         });
     }
 }

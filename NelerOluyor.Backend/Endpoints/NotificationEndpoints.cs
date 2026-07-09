@@ -1,24 +1,19 @@
-using System;
-using System.Linq;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Models;
 using NelerOluyor.Shared.DTOs;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 
 namespace NelerOluyor.Backend.Endpoints;
 
-public static class NotificationEndpoints
+public class NotificationEndpoints : IEndpoint
 {
-    public static void MapNotificationEndpoints(this IEndpointRouteBuilder app)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
         var notificationsGroup = app.MapGroup("/api/notifications").RequireAuthorization();
 
-        notificationsGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+        notificationsGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var notifs = await db.Notifications
@@ -35,10 +30,10 @@ public static class NotificationEndpoints
                 })
                 .ToListAsync();
                 
-            return ResponseHelper.Ok(notifs);
+            return res.Ok(notifs);
         });
 
-        notificationsGroup.MapPut("/{id:guid}/read", async (Guid id, ClaimsPrincipal userClaims, AppDbContext db) =>
+        notificationsGroup.MapPut("/{id:guid}/read", async (Guid id, ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var notif = await db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
@@ -47,7 +42,7 @@ public static class NotificationEndpoints
                 notif.IsRead = true;
                 await db.SaveChangesAsync();
             }
-            return ResponseHelper.Ok<object>(null);
+            return res.Ok<object>(null);
         });
     }
 }

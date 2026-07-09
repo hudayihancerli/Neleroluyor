@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NelerOluyor.Backend.Endpoints;
+using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Middlewares;
 using NelerOluyor.Backend.Services;
@@ -31,8 +32,11 @@ try
         options.UseNpgsql(connectionString));
 
     // 2. Configure JSON Localization Store (Singleton)
-    builder.Services.AddSingleton<TranslationStore>();
-    builder.Services.AddScoped<JsonLocalizer>();
+    builder.Services.AddSingleton<ITranslationStore, TranslationStore>();
+    builder.Services.AddScoped<IJsonLocalizer, JsonLocalizer>();
+
+    // 2.5 Configure Response Helper
+    builder.Services.AddSingleton<IResponseHelper, ResponseHelper>();
 
     // 3. Configure CORS (allow frontend)
     builder.Services.AddCors(options =>
@@ -89,12 +93,9 @@ try
     // 5. Localization Middleware
     app.UseJsonLocalization();
 
-    app.MapGet("/", (JsonLocalizer loc) => ResponseHelper.Ok<object>(null, loc["WelcomeMessage"]));
+    app.MapGet("/", (IJsonLocalizer loc, IResponseHelper res) => res.Ok<object>(null, loc["WelcomeMessage"]));
 
-    app.MapAuthEndpoints(builder.Configuration);
-    app.MapCommentEndpoints();
-    app.MapProfileEndpoints();
-    app.MapNotificationEndpoints();
+    app.MapAllEndpoints();
 
     app.Run();
 }

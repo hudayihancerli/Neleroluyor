@@ -17,7 +17,7 @@ public class EmailService(IOptions<SmtpSettings> smtpSettings, ILogger<EmailServ
             if (string.IsNullOrEmpty(_smtpSettings.Host))
             {
                 logger.LogWarning("SMTP Host is not configured. Email to {to} was skipped. Body: {body}", to, body);
-                return; // mock mode
+                return; 
             }
 
             var mailMessage = new MailMessage()

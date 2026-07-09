@@ -1,30 +1,25 @@
-using System;
-using System.Linq;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Models;
 using NelerOluyor.Models.Entities;
 using NelerOluyor.Shared.DTOs;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 
 namespace NelerOluyor.Backend.Endpoints;
 
-public static class ProfileEndpoints
+public class ProfileEndpoints : IEndpoint
 {
-    public static void MapProfileEndpoints(this IEndpointRouteBuilder app)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
         var profileGroup = app.MapGroup("/api/profile").RequireAuthorization();
 
-        profileGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+        profileGroup.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var user = await db.Users.Include(u => u.Detail).FirstOrDefaultAsync(u => u.Id == userId);
             
-            if (user == null) return ResponseHelper.Error("Kullanıcı bulunamadı", 404);
+            if (user == null) return res.Error("Kullanıcı bulunamadı", 404);
             
             var dto = new UserProfileDto
             {
@@ -34,10 +29,10 @@ public static class ProfileEndpoints
                 ReceiveNewsletter = user.Detail?.ReceiveNewsletter ?? false,
                 ReceiveNotifications = user.Detail?.ReceiveNotifications ?? false
             };
-            return ResponseHelper.Ok(dto);
+            return res.Ok(dto);
         });
 
-        profileGroup.MapGet("/mycomments", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+        profileGroup.MapGet("/mycomments", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var commentsRaw = await db.Comments
@@ -73,40 +68,40 @@ public static class ProfileEndpoints
                     .ToList()
             }).ToList();
                 
-            return ResponseHelper.Ok(comments, "Yorumlarınız getirildi.");
+            return res.Ok(comments, "Yorumlarınız getirildi.");
         });
 
-        profileGroup.MapPut("/username", async (UpdateUsernameRequest req, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
+        profileGroup.MapPut("/username", async (UpdateUsernameRequest req, ClaimsPrincipal userClaims, AppDbContext db, IJsonLocalizer loc, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            if (string.IsNullOrWhiteSpace(req.NewUsername)) return ResponseHelper.Error("Geçersiz kullanıcı adı", 400);
+            if (string.IsNullOrWhiteSpace(req.NewUsername)) return res.Error("Geçersiz kullanıcı adı", 400);
             
             if (await db.Users.AnyAsync(u => u.Username == req.NewUsername && u.Id != userId))
-                return ResponseHelper.Error(loc["UsernameTaken"] ?? "Bu kullanıcı adı zaten alınmış.", 400);
+                return res.Error(loc["UsernameTaken"] ?? "Bu kullanıcı adı zaten alınmış.", 400);
                 
             var user = await db.Users.FindAsync(userId);
-            if (user == null) return ResponseHelper.Error("User not found", 404);
+            if (user == null) return res.Error("User not found", 404);
             
             user.Username = req.NewUsername;
             await db.SaveChangesAsync();
-            return ResponseHelper.Ok<object>(null, "Kullanıcı adı güncellendi.");
+            return res.Ok<object>(null, "Kullanıcı adı güncellendi.");
         });
 
-        profileGroup.MapPut("/password", async (UpdatePasswordRequest req, ClaimsPrincipal userClaims, AppDbContext db, JsonLocalizer loc) =>
+        profileGroup.MapPut("/password", async (UpdatePasswordRequest req, ClaimsPrincipal userClaims, AppDbContext db, IJsonLocalizer loc, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var user = await db.Users.FindAsync(userId);
-            if (user == null) return ResponseHelper.Error("User not found", 404);
+            if (user == null) return res.Error("User not found", 404);
             
             if (!BCrypt.Net.BCrypt.Verify(req.CurrentPassword, user.PasswordHash))
-                return ResponseHelper.Error("Mevcut şifre hatalı.", 400);
+                return res.Error("Mevcut şifre hatalı.", 400);
                 
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword);
             await db.SaveChangesAsync();
-            return ResponseHelper.Ok<object>(null, "Şifre güncellendi.");
+            return res.Ok<object>(null, "Şifre güncellendi.");
         });
 
-        profileGroup.MapPut("/avatar", async (UpdateAvatarRequest req, ClaimsPrincipal userClaims, AppDbContext db) =>
+        profileGroup.MapPut("/avatar", async (UpdateAvatarRequest req, ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var detail = await db.UserDetails.FirstOrDefaultAsync(d => d.UserId == userId);
@@ -118,10 +113,10 @@ public static class ProfileEndpoints
             
             detail.AvatarUrl = req.AvatarUrl;
             await db.SaveChangesAsync();
-            return ResponseHelper.Ok<object>(null, "Profil resmi güncellendi.");
+            return res.Ok<object>(null, "Profil resmi güncellendi.");
         });
 
-        profileGroup.MapDelete("/", async (ClaimsPrincipal userClaims, AppDbContext db) =>
+        profileGroup.MapDelete("/", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
         {
             var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var user = await db.Users.FindAsync(userId);
@@ -130,7 +125,7 @@ public static class ProfileEndpoints
                 db.Users.Remove(user);
                 await db.SaveChangesAsync();
             }
-            return ResponseHelper.Ok<object>(null, "Hesap başarıyla silindi.");
+            return res.Ok<object>(null, "Hesap başarıyla silindi.");
         });
     }
 }
