@@ -2,7 +2,6 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using NelerOluyor.Backend.Endpoints;
 using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Middlewares;
@@ -163,7 +162,7 @@ try
     });
 
     // IP Restriction Middleware
-    app.UseMiddleware<NelerOluyor.Backend.Middlewares.IpRestrictionMiddleware>();
+    app.UseMiddleware<IpRestrictionMiddleware>();
 
     app.UseRateLimiter();
 
