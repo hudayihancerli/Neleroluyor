@@ -24,7 +24,7 @@ public class RegisterEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("Register")
            .WithSummary("Sisteme yeni bir kullanıcı kaydeder")
-           .Produces<HypermediaWrapper<object>>(StatusCodes.Status201Created)
+           .Produces<object>(StatusCodes.Status201Created)
            .ProducesProblem(StatusCodes.Status400BadRequest)
            .ProducesProblem(StatusCodes.Status409Conflict)
            .AddEndpointFilter<ValidationFilter<RegisterRequest>>()
@@ -60,9 +60,6 @@ public class RegisterEndpoint : IEndpoint
         db.Users.Add(user);
         await db.SaveChangesAsync();
         
-        var resource = new HypermediaWrapper<object>(new { Message = "Kayıt başarılı." });
-        resource.Links.Add(new LinkResource("login", linkGenerator.GetPathByName(context, "Login")!, "POST"));
-        
-        return Microsoft.AspNetCore.Http.Results.Created($"/api/users/{user.Id}", resource);
+        return Microsoft.AspNetCore.Http.Results.Created($"/api/users/{user.Id}", new { Message = "Kayıt başarılı." });
     }
 }

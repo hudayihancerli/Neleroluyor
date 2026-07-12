@@ -25,7 +25,7 @@ public class LoginEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("Login")
            .WithSummary("Kullanıcı girişi yapar ve JWT döner")
-           .Produces<HypermediaWrapper<AuthResponse>>(StatusCodes.Status200OK)
+           .Produces<AuthResponse>(StatusCodes.Status200OK)
            .ProducesProblem(StatusCodes.Status400BadRequest)
            .ProducesProblem(StatusCodes.Status401Unauthorized)
            .AddEndpointFilter<ValidationFilter<LoginRequest>>();
@@ -73,9 +73,6 @@ public class LoginEndpoint : IEndpoint
         });
 
         var authRes = new AuthResponse { Token = "Hidden for security. Check cookies.", Username = user.Username };
-        var resource = new HypermediaWrapper<AuthResponse>(authRes);
-        resource.Links.Add(new LinkResource("self", linkGenerator.GetPathByName(context, "Login")!, "POST"));
-        
-        return responseHelper.Success(resource);
+        return responseHelper.Success(authRes);
     }
 }

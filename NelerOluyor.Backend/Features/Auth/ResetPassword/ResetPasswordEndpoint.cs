@@ -24,7 +24,7 @@ public class ResetPasswordEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("ResetPassword")
            .WithSummary("Sıfırlama kodu ile yeni şifre belirler")
-           .Produces<HypermediaWrapper<object>>(StatusCodes.Status200OK)
+           .Produces<object>(StatusCodes.Status200OK)
            .ProducesProblem(StatusCodes.Status400BadRequest)
            .AddEndpointFilter<RedisIdempotencyFilter>();
     }
@@ -51,9 +51,6 @@ public class ResetPasswordEndpoint : IEndpoint
         }
         await db.SaveChangesAsync();
         
-        var resource = new HypermediaWrapper<object>(new { Message = "Şifre güncellendi." });
-        resource.Links.Add(new LinkResource("login", linkGenerator.GetPathByName(context, "Login")!, "POST"));
-        
-        return responseHelper.Success(resource);
+        return responseHelper.Success(new { Message = "Şifre güncellendi." });
     }
 }

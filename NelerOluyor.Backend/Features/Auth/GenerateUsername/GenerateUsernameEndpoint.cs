@@ -19,7 +19,7 @@ public class GenerateUsernameEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("GenerateUsername")
            .WithSummary("Rastgele bir kullanıcı adı üretir")
-           .Produces<HypermediaWrapper<object>>(StatusCodes.Status200OK);
+           .Produces<object>(StatusCodes.Status200OK);
     }
 
     private IResult HandleAsync(
@@ -30,10 +30,6 @@ public class GenerateUsernameEndpoint : IEndpoint
         var random = new Random();
         var username = $"user_{random.Next(10000, 99999)}";
         
-        var resource = new HypermediaWrapper<object>(new { Username = username, Message = "Username generated." });
-        resource.Links.Add(new LinkResource("self", linkGenerator.GetPathByName(context, "GenerateUsername")!, "GET"));
-        resource.Links.Add(new LinkResource("register", linkGenerator.GetPathByName(context, "Register")!, "POST"));
-        
-        return responseHelper.Success(resource);
+        return responseHelper.Success(new { Username = username, Message = "Username generated." });
     }
 }

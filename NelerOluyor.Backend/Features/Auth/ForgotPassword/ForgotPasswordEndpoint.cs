@@ -20,7 +20,7 @@ public class ForgotPasswordEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("ForgotPassword")
            .WithSummary("Şifre sıfırlama e-postası gönderir")
-           .Produces<HypermediaWrapper<object>>(StatusCodes.Status200OK)
+           .Produces<object>(StatusCodes.Status200OK)
            .AddEndpointFilter<RedisIdempotencyFilter>();
     }
 
@@ -53,9 +53,6 @@ public class ForgotPasswordEndpoint : IEndpoint
         
         await emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
         
-        var resource = new HypermediaWrapper<object>(new { Message = "Kod gönderildi." });
-        resource.Links.Add(new LinkResource("reset_password", linkGenerator.GetPathByName(context, "ResetPassword")!, "POST"));
-        
-        return responseHelper.Success(resource);
+        return responseHelper.Success(new { Message = "Kod gönderildi." });
     }
 }
