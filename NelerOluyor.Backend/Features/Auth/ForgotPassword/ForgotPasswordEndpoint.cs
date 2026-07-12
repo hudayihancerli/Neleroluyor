@@ -4,7 +4,6 @@ using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Services;
 using NelerOluyor.Shared.DTOs;
-using NelerOluyor.Shared.Models;
 using NelerOluyor.Models;
 using NelerOluyor.Backend.Middlewares.Filters;
 
@@ -20,7 +19,7 @@ public class ForgotPasswordEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("ForgotPassword")
            .WithSummary("Şifre sıfırlama e-postası gönderir")
-           .Produces<object>(StatusCodes.Status200OK)
+           .Produces<object>()
            .AddEndpointFilter<RedisIdempotencyFilter>();
     }
 
@@ -53,6 +52,7 @@ public class ForgotPasswordEndpoint : IEndpoint
         
         await emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
         
-        return responseHelper.Success(new { Message = "Kod gönderildi." });
+        var redirectUrl = linkGenerator.GetPathByName(context, "ResetPassword");
+        return responseHelper.Success(new { Message = "Kod gönderildi." }, "Kod gönderildi", 200, redirectUrl);
     }
 }

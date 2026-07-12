@@ -1,13 +1,9 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Services;
 using NelerOluyor.Models;
-using System;
 
 namespace NelerOluyor.Backend.Features.Auth.RefreshToken;
 
@@ -21,7 +17,7 @@ public class RefreshTokenEndpoint : IEndpoint
            .WithTags("Authentication")
            .WithName("RefreshToken")
            .WithSummary("Refresh token kullanarak yeni bir Access Token alır")
-           .Produces<object>(StatusCodes.Status200OK)
+           .Produces<object>()
            .ProducesProblem(StatusCodes.Status401Unauthorized);
     }
 

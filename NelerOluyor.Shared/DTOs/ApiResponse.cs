@@ -7,6 +7,7 @@ public class ApiResult
     public string Message { get; set; } = string.Empty;
     public string? TraceId { get; set; }
     public List<string>? Errors { get; set; }
+    public string? RedirectUrl { get; set; }
 }
 
 public class ApiResponse<T>
@@ -14,7 +15,7 @@ public class ApiResponse<T>
     public T? Value { get; set; }
     public ApiResult Result { get; set; } = new();
 
-    public static ApiResponse<T> Success(T value, string message = "Success", int statusCode = 200)
+    public static ApiResponse<T> Success(T value, string message = "Success", int statusCode = 200, string? redirectUrl = null)
     {
         return new ApiResponse<T>
         {
@@ -23,7 +24,8 @@ public class ApiResponse<T>
             {
                 IsSuccess = true,
                 StatusCode = statusCode,
-                Message = message
+                Message = message,
+                RedirectUrl = redirectUrl
             }
         };
     }

@@ -2,9 +2,9 @@ namespace NelerOluyor.Backend.Infrastructure;
 
 public interface IResponseHelper
 {
-    IResult Ok<T>(T? value, string message = "OK");
-    IResult Created<T>(T? value, string message = "Created");
-    IResult Accepted<T>(T? value, string message = "Accepted");
+    IResult Ok<T>(T? value, string message = "OK", string? redirectUrl = null);
+    IResult Created<T>(T? value, string message = "Created", string? redirectUrl = null);
+    IResult Accepted<T>(T? value, string message = "Accepted", string? redirectUrl = null);
     IResult NoContent(string message = "No Content");
 
     IResult BadRequest(string message = "Bad Request");
@@ -27,6 +27,6 @@ public interface IResponseHelper
     IResult ServiceUnavailable(string message = "Service Unavailable");
     IResult GatewayTimeout(string message = "Gateway Timeout");
 
-    IResult Success<T>(T? value, string message = "Success", int statusCode = 200);
+    IResult Success<T>(T? value, string message = "Success", int statusCode = 200, string? redirectUrl = null);
     IResult Error(string message, int statusCode = 400, string? traceId = null, List<string>? errors = null);
 }

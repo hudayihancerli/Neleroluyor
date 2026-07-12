@@ -60,6 +60,7 @@ public class RegisterEndpoint : IEndpoint
         db.Users.Add(user);
         await db.SaveChangesAsync();
         
-        return Microsoft.AspNetCore.Http.Results.Created($"/api/users/{user.Id}", new { Message = "Kayıt başarılı." });
+        var redirectUrl = linkGenerator.GetPathByName(context, "Login");
+        return responseHelper.Created(new { Message = "Kayıt başarılı." }, "Kayıt başarılı", redirectUrl);
     }
 }

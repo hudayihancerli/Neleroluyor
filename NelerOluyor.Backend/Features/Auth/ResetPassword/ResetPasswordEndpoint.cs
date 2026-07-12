@@ -37,7 +37,9 @@ public class ResetPasswordEndpoint : IEndpoint
         HttpContext context,
         LinkGenerator linkGenerator)
     {
-        var user = await db.Users.Include(u => u.Detail).FirstOrDefaultAsync(u => u.Email == req.Email);
+        var user = await db.Users
+            .Include(u => u.Detail)
+            .FirstOrDefaultAsync(u => u.Email == req.Email);
         if (user == null || user.Detail?.ResetCode != req.Code || user.Detail?.ResetCodeExpires < DateTime.UtcNow)
         {
             throw new AppException(loc["InvalidCode"], HttpStatusCode.BadRequest);
@@ -51,6 +53,7 @@ public class ResetPasswordEndpoint : IEndpoint
         }
         await db.SaveChangesAsync();
         
-        return responseHelper.Success(new { Message = "Şifre güncellendi." });
+        var redirectUrl = linkGenerator.GetPathByName(context, "Login");
+        return responseHelper.Success(new { Message = "Şifre güncellendi." }, "Şifre güncellendi", 200, redirectUrl);
     }
 }

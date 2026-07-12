@@ -1,11 +1,6 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
 using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Shared.Models;
-using System;
 
 namespace NelerOluyor.Backend.Features.Auth.GenerateUsername;
 
@@ -23,9 +18,7 @@ public class GenerateUsernameEndpoint : IEndpoint
     }
 
     private IResult HandleAsync(
-        [FromServices] IResponseHelper responseHelper,
-        HttpContext context, 
-        LinkGenerator linkGenerator)
+        [FromServices] IResponseHelper responseHelper)
     {
         var random = new Random();
         var username = $"user_{random.Next(10000, 99999)}";

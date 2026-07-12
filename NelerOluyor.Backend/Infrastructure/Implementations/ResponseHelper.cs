@@ -6,19 +6,19 @@ public class ResponseHelper : IResponseHelper
 {
     // --- 2xx Success ---
 
-    public IResult Ok<T>(T? value, string message = "OK")
+    public IResult Ok<T>(T? value, string message = "OK", string? redirectUrl = null)
     {
-        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message), statusCode: 200);
+        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, 200, redirectUrl), statusCode: 200);
     }
 
-    public IResult Created<T>(T? value, string message = "Created")
+    public IResult Created<T>(T? value, string message = "Created", string? redirectUrl = null)
     {
-        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, 201), statusCode: 201);
+        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, 201, redirectUrl), statusCode: 201);
     }
 
-    public IResult Accepted<T>(T? value, string message = "Accepted")
+    public IResult Accepted<T>(T? value, string message = "Accepted", string? redirectUrl = null)
     {
-        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, 202), statusCode: 202);
+        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, 202, redirectUrl), statusCode: 202);
     }
 
     public IResult NoContent(string message = "No Content")
@@ -122,9 +122,9 @@ public class ResponseHelper : IResponseHelper
     
     // --- Custom / Generic (for dynamic status codes) ---
     
-    public IResult Success<T>(T? value, string message = "Success", int statusCode = 200)
+    public IResult Success<T>(T? value, string message = "Success", int statusCode = 200, string? redirectUrl = null)
     {
-        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, statusCode), statusCode: statusCode);
+        return Microsoft.AspNetCore.Http.Results.Json(ApiResponse<T>.Success(value!, message, statusCode, redirectUrl), statusCode: statusCode);
     }
 
     public IResult Error(string message, int statusCode = 400, string? traceId = null, System.Collections.Generic.List<string>? errors = null)
