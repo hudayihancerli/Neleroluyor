@@ -43,6 +43,9 @@ try
     // 2. Configure JSON Localization Store (Singleton)
     builder.Services.AddSingleton<ITranslationStore, TranslationStore>();
     builder.Services.AddScoped<IJsonLocalizer, JsonLocalizer>();
+    
+    // 2.2 Configure Username Generator Service
+    builder.Services.AddScoped<IUsernameGeneratorService, UsernameGeneratorService>();
 
     // 2.5 Configure Response Helper
     builder.Services.AddSingleton<IResponseHelper, ResponseHelper>();

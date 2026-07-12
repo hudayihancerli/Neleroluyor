@@ -6,6 +6,8 @@ public class JsonLocalizer(ITranslationStore store) : IJsonLocalizer
     private const string FallbackLang = "en"; // Temel / Güvenlik ağı dili
 
     public void SetLanguage(string lang) => _currentLang = lang;
+    
+    public string CurrentLanguage => _currentLang;
 
     public string this[string key]
     {

@@ -1,9 +1,13 @@
 {
-  "WelcomeMessage": "NelerOluyor API'sine hoş geldiniz!",
-  "DbConnected": "Veritabanı bağlantısı başarılı.",
-  "DbError": "Veritabanı bağlantısı başarısız.",
-  "UserNotFound": "Kullanıcı bulunamadı.",
+  "WelcomeMessage": "Welcome to the NelerOluyor API!",
+  "DbConnected": "Database connection successful.",
+  "DbError": "Database connection failed.",
+  "UserNotFound": "User not found.",
   "InvalidEmailOrPassword": "Invalid email or password.",
   "InvalidUsernameOrPassword": "Invalid username or password.",
-  "UsernameTaken": "Bu kullanıcı adı zaten alınmış."
+  "UsernameTaken": "This username is already taken.",
+  "UsernameAdjectives": "Brave,Fast,Sleepy,Smart,Wild,Sweet",
+  "UsernameNouns": "Lion,Cat,Tiger,Eagle,Owl,Wolf,Bear,Dog,Rabbit,Panda,Dragon,Phoenix,Fox,Falcon,Octopus,Deer,Horse,Leopard,Panther,Jaguar,Weasel,Crocodile,Badger,Puma,Lynx,Crow,Raven,Penguin,Whale,Dolphin,Shark,Beaver,Mouse,Squirrel,Gorilla,Monkey,Giraffe,Elephant,Rhino,Snake,Iguana,Chameleon,Toucan,Parrot,Duck,Swan,Stork,Gull,Swallow,Bat,Frog,Hedgehog,Scorpion,Spider,Crab,Lobster,Seal,Bee,Ant,Butterfly,Sheep,Goat,Cow,Bull,Buffalo,Otter,Hawk,Camel,Sloth,Koala,Kangaroo,Kiwi,Ostrich,Llama,Alpaca,Mink,Alien,Robot,Ninja,Pirate,Knight,Wizard,Warrior,Archer,King,Queen,Prince,Princess,Ghost,Vampire,Zombie",
+  "UsernameVerbs": "Runs,Jumps,Flies,Sleeps,Swims,Looks,Laughs,Cries,Loves,Plays,Draws,Writes,Reads,Shouts,Whispers,Stands,Sits,Waits,Goes,Comes,Leaps,Thinks,Knows,Hears,Listens,Sees,Drinks,Eats,Digs,Breaks,Escapes,Chases,Wanders,Hides,Finds,Loses,Wins,Renews,Smashes,Glues,Paints,Shakes,Wears,Rushes,Trembles,Bounces,Rolls,Crawls,Climbs,Dives,Washes,Cleans,Drops,Holds,Hangs,Cuts,Reaps,Spits,Mixes,Sews,Creates,Makes,Shines,Glows,Fades,Burns,Heats,Cools,Freezes,Melts,Crushes,Sprays,Explodes,Reaches,Grasps,Hugs,Fights,Guards,Attacks,Advances,Retreats,Stops,Starts,Ends,Drives,Flutters,Falls,Sparks,Hunts",
+  "UsernameLetters": "abcdefghijklmnopqrstuvwxyz"
 }

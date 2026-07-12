@@ -5,5 +5,9 @@
   "UserNotFound": "Kullanıcı bulunamadı.",
   "InvalidEmailOrPassword": "Geçersiz e-posta veya şifre.",
   "InvalidUsernameOrPassword": "Geçersiz kullanıcı adı veya şifre.",
-  "UsernameTaken": "Bu kullanıcı adı zaten alınmış."
+  "UsernameTaken": "Bu kullanıcı adı zaten alınmış.",
+  "UsernameAdjectives": "Cesur,Hizli,Uykulu,Akilli,Vahsi,Tatli,Zeki,Gizemli",
+  "UsernameNouns": "Aslan,Kedi,Kaplan,Kartal,Baykus,Kurt,Ayi,Kopek,Tavsan,Panda,Ejderha,Anka,Tilki,Sahin,Ahtapot,Geyik,At,Leopar,Panter,Jaguar,Sansar,Timsah,Porsuk,Puma,Vasak,Karga,Kuzgun,Penguen,Balina,Yunus,Kopekbaligi,Kunduz,Fare,Sincap,Goril,Maymun,Zurafa,Fil,Gergedan,Yilan,Iguana,Bukalemun,Tukan,Papagan,Ordek,Kugu,Leylek,Marti,Kirlangic,Yarasa,Kurbaga,Kirpi,Akrep,Orumcek,Yengec,Istakoz,Fok,Ari,Karinca,Kelebek,Koyun,Keci,Inek,Boga,Manda,Ejder,Samur,Atmaca,Deve,Tembelhayvan,Koala,Kanguru,Kivi,Devekuşu,Lama,Alpaka,Vizon,Uzayli,Robot,Ninja,Korsan,Sovalye,Buyucu,Savasci,Okcu,Kral,Kralice,Prens,Prenses,Hayalet,Vampir,Zombi",
+  "UsernameVerbs": "Kosar,Ziplar,Ucar,Uyur,Yuzer,Bakar,Guler,Aglar,Sever,Oynar,Cizer,Yazar,Okur,Susar,Bagirir,Fisildar,Kalkar,Oturur,Bekler,Gider,Gelir,Atlar,Dusunur,Anlar,Bilir,Duyar,Dinler,Gorur,Icer,Yer,Katar,Kazar,Kirar,Kacar,Kovalar,Gezer,Saklanir,Bulur,Kaybeder,Kazanir,Yeniler,Parcalar,Yapistirir,Boyar,Silkelenir,Giyinir,Kosusturur,Titrer,Sicrar,Cemberler,Yuvarlanir,Surunur,Tirmanir,Dalar,Yikar,Temizler,Doker,Tutar,Birakir,Asar,Keser,Bicer,Sarsar,Karar,Diker,Uretir,Yaratir,Parildar,Parlar,Soner,Yakar,Isitir,Sogutur,Dondurur,Eritir,Ezer,Puskurur,Patlar,Sonuklesir,Uzanir,Kavrar,Kucaklar,Savasir,Korur,Saldirir,Ilerler,Geriler,Durur,Baslar,Biter,Surer,Ucusur,Duser",
+  "UsernameLetters": "abcçdefgğhıijklmnoöprsştuüvyz"
 }

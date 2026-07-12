@@ -1,9 +1,13 @@
 {
-  "WelcomeMessage": "NelerOluyor API'sine hoş geldiniz!",
-  "DbConnected": "Veritabanı bağlantısı başarılı.",
-  "DbError": "Veritabanı bağlantısı başarısız.",
-  "UserNotFound": "Kullanıcı bulunamadı.",
+  "WelcomeMessage": "¡Bienvenido a la API de NelerOluyor!",
+  "DbConnected": "Conexión a la base de datos exitosa.",
+  "DbError": "Error de conexión a la base de datos.",
+  "UserNotFound": "Usuario no encontrado.",
   "InvalidEmailOrPassword": "Correo o contraseña no válidos.",
   "InvalidUsernameOrPassword": "Usuario o contraseña no válidos.",
-  "UsernameTaken": "Bu kullanıcı adı zaten alınmış."
+  "UsernameTaken": "Este nombre de usuario ya está en uso.",
+  "UsernameAdjectives": "Valiente,Rapido,Dormilon,Inteligente,Salvaje,Dulce",
+  "UsernameNouns": "Leon,Gato,Tigre,Aguila,Buho,Lobo,Oso,Perro,Conejo,Panda,Dragon,Fenix,Zorro,Halcon,Pulpo,Ciervo,Caballo,Leopardo,Pantera,Jaguar,Comadreja,Cocodrilo,Tejon,Puma,Lince,Cuervo,Pinguino,Ballena,Delfin,Tiburon,Castor,Raton,Ardilla,Gorila,Mono,Jirafa,Elefante,Rinoceronte,Serpiente,Iguana,Camaleon,Tucan,Loro,Pato,Cisne,Ciguena,Gaviota,Golondrina,Murcielago,Rana,Erizo,Escorpion,Arana,Cangrejo,Langosta,Foca,Abeja,Hormiga,Mariposa,Oveja,Cabra,Vaca,Toro,Bufalo,Nutria,Halcon,Camello,Perezoso,Koala,Canguro,Kiwi,Avestruz,Llama,Alpaca,Vison,Alien,Robot,Ninja,Pirata,Caballero,Mago,Guerrero,Arquero,Rey,Reina,Principe,Princesa,Fantasma,Vampiro,Zombie",
+  "UsernameVerbs": "Corre,Salta,Vuela,Duerme,Nada,Mira,Rie,Llora,Ama,Juega,Dibuja,Escribe,Lee,Grita,Susurra,Esta,Sienta,Espera,Va,Viene,Brinca,Piensa,Sabe,Oye,Escucha,Ve,Bebe,Come,Cava,Rompe,Escapa,Persigue,Deambula,Esconde,Encuentra,Pierde,Gana,Renueva,Aplasta,Pega,Pinta,Agita,Viste,Apresura,Tiembla,Rebota,Rueda,Arrastra,Sube,Bucea,Lava,Limpia,Cae,Sostiene,Cuelga,Corta,Cosecha,Escupe,Mezcla,Cose,Crea,Hace,Brilla,Resplandece,Desvanece,Arde,Calienta,Enfria,Congela,Derrite,Tritura,Rocia,Explota,Alcanza,Agarra,Abraza,Pelea,Guarda,Ataca,Avanza,Retrocede,Detiene,Inicia,Termina,Conduce,Revolotea,Cae,Chispea,Caza",
+  "UsernameLetters": "abcdefghijklmnñopqrstuvwxyz"
 }

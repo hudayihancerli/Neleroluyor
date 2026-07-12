@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
+using NelerOluyor.Backend.Services;
+using NelerOluyor.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace NelerOluyor.Backend.Features.Auth.GenerateUsername;
 
@@ -17,11 +20,34 @@ public class GenerateUsernameEndpoint : IEndpoint
            .Produces<object>(StatusCodes.Status200OK);
     }
 
-    private IResult HandleAsync(
-        [FromServices] IResponseHelper responseHelper)
+    private async Task<IResult> HandleAsync(
+        [FromServices] IResponseHelper responseHelper,
+        [FromServices] IUsernameGeneratorService usernameGenerator,
+        [FromServices] IJsonLocalizer localizer,
+        [FromServices] AppDbContext db)
     {
-        var random = new Random();
-        var username = $"user_{random.Next(10000, 99999)}";
+        string username = string.Empty;
+        bool isUnique = false;
+        
+        // 5 deneme limiti (Sonsuz döngüyü engellemek için)
+        for (int i = 0; i < 5; i++)
+        {
+            var lang = localizer.CurrentLanguage.Split('-')[0]; // "tr-TR" gibi gelirse "tr" almak için
+            username = usernameGenerator.GenerateUsername(lang);
+            
+            var exists = await db.Users.AnyAsync(u => u.Username == username);
+            if (!exists)
+            {
+                isUnique = true;
+                break;
+            }
+        }
+        
+        // Çok çok düşük bir ihtimal de olsa 5 defa üst üste çakışma olursa sonuna benzersiz bir ID ekle
+        if (!isUnique)
+        {
+            username += Guid.NewGuid().ToString("N")[..4];
+        }
         
         return responseHelper.Success(new { Username = username, Message = "Username generated." });
     }

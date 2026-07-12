@@ -1,9 +1,13 @@
 {
-  "WelcomeMessage": "NelerOluyor API'sine hoş geldiniz!",
-  "DbConnected": "Veritabanı bağlantısı başarılı.",
-  "DbError": "Veritabanı bağlantısı başarısız.",
-  "UserNotFound": "Kullanıcı bulunamadı.",
+  "WelcomeMessage": "Willkommen bei der NelerOluyor API!",
+  "DbConnected": "Datenbankverbindung erfolgreich.",
+  "DbError": "Datenbankverbindung fehlgeschlagen.",
+  "UserNotFound": "Benutzer nicht gefunden.",
   "InvalidEmailOrPassword": "E-Mail oder Passwort ungültig.",
   "InvalidUsernameOrPassword": "Benutzername oder Passwort ungültig.",
-  "UsernameTaken": "Bu kullanıcı adı zaten alınmış."
+  "UsernameTaken": "Dieser Benutzername ist bereits vergeben.",
+  "UsernameAdjectives": "Mutig,Schnell,Schlaefig,Klug,Wild,Süß",
+  "UsernameNouns": "Loewe,Katze,Tiger,Adler,Eule,Wolf,Baer,Hund,Hase,Panda,Drache,Phaenix,Fuchs,Falke,Oktopus,Hirsch,Pferd,Leopard,Panther,Jaguar,Wiesel,Krokodil,Dachs,Puma,Luchs,Kraehe,Rabe,Pinguin,Wal,Delfin,Hai,Biber,Maus,Eichhoernchen,Gorilla,Affe,Giraffe,Elefant,Nashorn,Schlange,Leguan,Chamaeleon,Tukan,Papagei,Ente,Schwan,Storch,Moewe,Schwalbe,Fledermaus,Frosch,Igel,Skorpion,Spinne,Krabbe,Hummer,Robbe,Biene,Ameise,Schmetterling,Schaf,Ziege,Kuh,Bulle,Bueffel,Otter,Habicht,Kamel,Faultier,Koala,Kaenguru,Kiwi,Strauss,Lama,Alpaka,Nerz,Alien,Roboter,Ninja,Pirat,Ritter,Zauberer,Krieger,Bogenschuetze,Koenig,Koenigin,Prinz,Prinzessin,Geist,Vampir,Zombie",
+  "UsernameVerbs": "Rennt,Springt,Fliegt,Schlaeft,Schwimmt,Schaut,Lacht,Weint,Liebt,Spielt,Zeichnet,Schreibt,Liest,Schreit,Fluestert,Steht,Sitzt,Wartet,Geht,Kommt,Huepft,Denkt,Weiss,Hoert,Lauscht,Sieht,Trinkt,Isst,Graebt,Bricht,Entkommt,Jagt,Wandert,Versteckt,Findet,Verliert,Gewinnt,Erneuert,Zerschlaegt,Klebt,Malt,Schuettelt,Traegt,Eilt,Zittert,Prellt,Rollt,Kriecht,Klettert,Taucht,Waescht,Putzt,Laesst,Haelt,Haengt,Schneidet,Erntet,Spuckt,Mischt,Naeht,Erschafft,Macht,Scheint,Glueht,Verblasst,Brennt,Heizt,Kuehlt,Friert,Schmilzt,Zerdrueckt,Sprueht,Explodiert,Erreicht,Greift,Umarmt,Kaempft,Bewacht,Greiftan,Ruecktvor,Ziehtsichzurueck,Stoppt,Startet,Endet,Faehrt,Flattert,Faellt,Funkt,Jagt",
+  "UsernameLetters": "abcdefghijklmnopqrstuvwxyzäöüß"
 }
