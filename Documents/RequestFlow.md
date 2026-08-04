@@ -6,42 +6,42 @@ Bir kullanıcının Frontend üzerinden uygulamaya giriş (Login) yapma sürecin
 sequenceDiagram
     autonumber
     participant User as Kullanici
-    participant UI as Frontend
-    participant Pipe as Pipeline
-    participant Sec as Security
+    participant UI as Frontend (Blazor)
+    participant Pipe as Kestrel Pipeline
+    participant Sec as Security Middlewares
     participant Cache as OutputCache
-    participant Endpoint as API_Endpoint
-    participant DB as Veritabani
+    participant Endpoint as LoginEndpoint
+    participant DB as AuthService & DB
 
-    User->>UI: E-posta Sifre girer
-    UI->>Pipe: POST api_auth_login
+    User->>UI: E-posta & Sifre girer
+    UI->>Pipe: POST /api/auth/login (JSON Body)
     
-    Note over Pipe: ExceptionHandler
+    Note over Pipe: ExceptionHandlerMiddleware tum sureci sarmalar
     
-    Pipe->>Sec: Istek Pipeline a girer
+    Pipe->>Sec: Istek App Pipeline'a girer
     
-    Note over Sec: HSTS ve StaticFiles
+    Note over Sec: HSTS, HttpsRedirection & UseStaticFiles
     
-    Sec->>Sec: IpRestrictionMiddleware
-    Sec->>Sec: OriginValidationMiddleware
-    Sec->>Sec: CORS Preflight
-    Sec->>Sec: RateLimiter
+    Sec->>Sec: IpRestrictionMiddleware (Yasakli IP Kontrolu)
+    Sec->>Sec: OriginValidationMiddleware (Origin & Referer)
+    Sec->>Sec: UseCors (Preflight OPTIONS)
+    Sec->>Sec: UseRateLimiter (AuthLimit - 10/sn)
     
-    Sec->>Sec: Authentication JWT
+    Sec->>Sec: UseAuthentication (JWT Token Dogrulamasi)
     
-    Sec->>Cache: OutputCache kontrolu
-    Cache-->>Sec: Login POST atlanir
+    Sec->>Cache: UseOutputCache (Onbellekte yanit var mi?)
+    Cache-->>Sec: Metod POST oldugu icin cache atlanir
     
-    Sec->>Endpoint: Istek Endpoint e ulasti
+    Sec->>Endpoint: Istek Endpoint Katmanina Ulasir
     
-    Endpoint->>Endpoint: FluentValidation
-    Endpoint->>DB: AuthServices LoginAsync
-    DB-->>Endpoint: Kullanici Dogrulandi
-    Endpoint->>Endpoint: JWT Uretimi
+    Endpoint->>Endpoint: ValidationFilter (LoginRequest)
+    Endpoint->>DB: IAuthService.LoginAsync(req)
+    DB-->>Endpoint: Kullanici Dogrulandi (AuthResponse)
+    Endpoint->>Endpoint: JWT AccessToken & RefreshToken Uretilir
     
-    Endpoint->>Pipe: ResponseHelper 200 OK
-    Note right of Endpoint: Token Set-Cookie
+    Endpoint->>Pipe: ResponseHelper.Success()
+    Note right of Endpoint: Token body yerine Set-Cookie (HttpOnly) eklenir
     
-    Pipe-->>UI: Set-Cookie X-Access-Token
-    UI-->>User: Anasayfaya yonlendir
+    Pipe-->>UI: Set-Cookie: X-Access-Token=...
+    UI-->>User: Anasayfaya Yonlendirilir (Index.razor)
 ```

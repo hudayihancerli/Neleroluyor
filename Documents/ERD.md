@@ -4,41 +4,65 @@ NelerOluyor projesindeki veritabanı varlıklarının (Entities) ve aralarındak
 
 ```mermaid
 erDiagram
-    USER ||--o| USER_DETAIL : has_1
-    USER ||--o{ COMMENT : writes
-    USER ||--o{ NOTIFICATION : receives
-    USER ||--o{ REACTION : gives
-    COMMENT ||--o{ REACTION : has_many
-    COMMENT ||--o{ COMMENT : replies
+    User ||--o| UserDetail : "has 1"
+    User ||--o{ Comment : "writes"
+    User ||--o{ Notification : "receives"
+    User ||--o{ Reaction : "gives"
+    Comment ||--o{ Reaction : "has many"
+    Comment ||--o{ Comment : "replies to"
 
-    USER {
-        string Id
+    User {
+        Guid Id PK
         string Username
+        string Email
+        string PasswordHash
+        DateTime CreatedAt
+        string RefreshToken
+        DateTime RefreshTokenExpiryTime
     }
-    USER_DETAIL {
-        string Id
-        string UserId
+    UserDetail {
+        Guid Id PK
+        Guid UserId FK
+        string FullName
+        string Bio
+        string AvatarUrl
     }
-    COMMENT {
-        string Id
-        string UserId
-        string ParentId
+    Comment {
+        Guid Id PK
+        Guid UserId FK
+        Guid ParentId FK
+        string Content
+        DateTime CreatedAt
+        bool IsDeleted
     }
-    REACTION {
-        string Id
-        string CommentId
-        string UserId
+    Reaction {
+        Guid Id PK
+        Guid CommentId FK
+        Guid UserId FK
+        int Type
+        DateTime CreatedAt
     }
-    NOTIFICATION {
-        string Id
-        string UserId
+    Notification {
+        Guid Id PK
+        Guid UserId FK
+        int Type
+        string Message
+        bool IsRead
+        DateTime CreatedAt
     }
-    BANNED_IP {
-        string Id
+    BannedIp {
+        Guid Id PK
         string IpAddress
+        string Reason
+        DateTime CreatedAt
+        DateTime ExpiresAt
     }
-    OUTBOX_MESSAGE {
-        string Id
+    OutboxMessage {
+        Guid Id PK
         string Type
+        string Payload
+        DateTime CreatedAt
+        DateTime ProcessedAt
+        string Error
     }
 ```

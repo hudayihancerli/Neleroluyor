@@ -4,36 +4,36 @@ Kullanıcı arayüzündeki (Blazor/Razor) sayfa navigasyonları ve temel işlevl
 
 ```mermaid
 graph LR
-    User[Kullanici]
-    AppRouter[Blazor_App_Router]
+    User["Kullanıcı"]
+    AppRouter["App.razor (Blazor Router)"]
 
     subgraph Kimlik_Dogrulama
-        Login[Auth_Login]
-        Register[Auth_Register]
-        Forgot[Auth_ForgotPassword]
+        Login["Pages/Auth/Login.razor"]
+        Register["Pages/Auth/Register.razor"]
+        Forgot["Pages/Auth/ForgotPassword.razor"]
     end
 
     subgraph Ana_Uygulama_Duzeni
-        Nav[Sidebar_Navbar]
-        Index[Index_Ana_Akis]
-        Discover[Discover_Kesfet]
-        Notifications[Notifications_Bildirimler]
-        Account[Account_Profile]
-        Settings[Settings_Ayarlar]
-        Sandbox[Sandbox_Oyun]
+        Nav["Shared/NavMenu.razor"]
+        Index["Pages/Index.razor"]
+        Discover["Pages/Discover.razor"]
+        Notifications["Pages/Notifications.razor"]
+        Account["Pages/Account/Index.razor"]
+        Settings["Pages/Settings.razor"]
+        Sandbox["Pages/Sandbox.razor"]
     end
 
-    CommentHub[CommentHub]
-    CommentApi[Comment_API]
+    CommentHub["CommentHub (SignalR Connection)"]
+    CommentApi["Comment API (HttpClient)"]
 
     User --> AppRouter
     
-    AppRouter --> Login
-    AppRouter --> Index
+    AppRouter --> |Unauthenticated| Login
+    AppRouter --> |Authenticated| Index
 
-    Login --> Index
-    Index --> CommentHub
-    Index --> CommentApi
+    Login --> |Başarılı Giriş| Index
+    Index --> |Gerçek Zamanlı Yorum| CommentHub
+    Index --> |HTTP Yorum İşlemleri| CommentApi
     
     Nav -.-> Discover
     Nav -.-> Notifications

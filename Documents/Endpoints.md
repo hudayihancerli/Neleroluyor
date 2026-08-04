@@ -4,42 +4,42 @@ API Endpoint'leri ve sinyal bazlı Hub yapılarının mimari dizilimi.
 
 ```mermaid
 graph LR
-    subgraph API_Gateway
-        M[Rate_Limiter_and_CSRF]
+    subgraph API_Gateway_Middlewares
+        M["Rate Limiter, Origin Validation & CSRF"]
     end
 
-    subgraph Authentication
-        AUTH_API[api_auth]
-        Login[login]
-        Register[register]
-        Refresh[refresh]
-        Logout[logout]
+    subgraph Authentication_API
+        AUTH_API["Auth Endpoint Route Builder (/api/auth)"]
+        Login["POST /login"]
+        Register["POST /register"]
+        Refresh["POST /refresh"]
+        Logout["POST /logout"]
     end
 
-    subgraph Profile
-        PROFILE_API[api_profile]
-        GetProfile[get_profile]
-        UpdateUsername[username]
-        UpdateAvatar[avatar]
+    subgraph Profile_API
+        PROFILE_API["Profile Endpoint Route Builder (/api/profile)"]
+        GetProfile["GET /"]
+        UpdateUsername["PUT /username"]
+        UpdateAvatar["PUT /avatar"]
     end
 
-    subgraph Comments
-        COMMENT_API[api_comments]
-        GetComments[get_comments]
-        CreateComment[post_comment]
-        VoteComment[vote]
+    subgraph Comments_API
+        COMMENT_API["Comment Endpoint Route Builder (/api/comments)"]
+        GetComments["GET /"]
+        CreateComment["POST /"]
+        VoteComment["POST /{id}/vote"]
     end
     
-    subgraph Notifications
-        NOTIF_API[api_notifications]
-        GetNotifs[get_notifications]
-        MarkRead[read]
+    subgraph Notifications_API
+        NOTIF_API["Notification Endpoint Route Builder (/api/notifications)"]
+        GetNotifs["GET /"]
+        MarkRead["PUT /{id}/read"]
     end
 
     subgraph Realtime_SignalR
-        HUBS[hubs]
-        CommentHub[comments_hub]
-        GameHub[game_hub]
+        HUBS["SignalR Hubs (/hubs)"]
+        CommentHub["/comments (CommentHub)"]
+        GameHub["/game (GameHub)"]
     end
 
     M --> AUTH_API
@@ -67,4 +67,3 @@ graph LR
     HUBS --> CommentHub
     HUBS --> GameHub
 ```
-
