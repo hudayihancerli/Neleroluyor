@@ -4,18 +4,18 @@ Kullanıcı arayüzündeki (Blazor/Razor) sayfa navigasyonları ve temel işlevl
 
 ```mermaid
 graph LR
-    User([Kullanıcı]) --> AppRouter[Blazor App Router]
+    User(["Kullanıcı"]) --> AppRouter["Blazor App Router"]
     
     AppRouter --> |Unauthenticated| AuthPages
     AppRouter --> |Authenticated| MainLayout
 
-    subgraph AuthPages [Kimlik Doğrulama]
+    subgraph Kimlik_Dogrulama
         Login["Auth/Login.razor"]
         Register["Auth/Register.razor"]
         Forgot["Auth/ForgotPassword.razor"]
     end
 
-    subgraph MainLayout [Ana Uygulama Düzeni]
+    subgraph Ana_Uygulama_Duzeni
         Nav["Sidebar / Navbar"]
         Index["Index.razor (Ana Akış)"]
         Discover["Discover.razor (Keşfet)"]

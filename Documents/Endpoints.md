@@ -4,7 +4,7 @@ API Endpoint'leri ve sinyal bazlı Hub yapılarının mimari dizilimi.
 
 ```mermaid
 graph TD
-    subgraph API Gateway / Middleware
+    subgraph API_Gateway_Middleware
         M["Rate Limiter & CSRF"]
     end
 
@@ -42,7 +42,7 @@ graph TD
         NOTIF_API --> |PUT| MarkRead["/{id}/read"]
     end
 
-    subgraph Realtime (SignalR)
+    subgraph Realtime_SignalR
         HUBS["/hubs"]
         HUBS --> CommentHub["/comments"]
         HUBS --> GameHub["/game"]
