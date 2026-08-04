@@ -5,13 +5,13 @@ Bir kullanıcının Frontend üzerinden uygulamaya giriş (Login) yapma sürecin
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Kullanıcı
-    participant UI as Frontend (Blazor)
-    participant Pipe as Kestrel / Pipeline
-    participant Sec as Security Middlewares
+    actor User as Kullanici
+    participant UI as Frontend
+    participant Pipe as Pipeline
+    participant Sec as Security
     participant Cache as OutputCache
     participant Endpoint as API Endpoint
-    participant DB as Veritabanı
+    participant DB as Veritabani
 
     User->>UI: E-posta & Şifre girer ve "Giriş Yap" butonuna basar
     UI->>Pipe: POST /api/auth/login <br/> (JSON Body)

@@ -5,7 +5,7 @@ API Endpoint'leri ve sinyal bazlı Hub yapılarının mimari dizilimi.
 ```mermaid
 graph TD
     subgraph API Gateway / Middleware
-        M[Rate Limiter & CSRF]
+        M["Rate Limiter & CSRF"]
     end
 
     M --> AUTH_API

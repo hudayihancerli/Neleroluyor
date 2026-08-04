@@ -10,19 +10,19 @@ graph LR
     AppRouter --> |Authenticated| MainLayout
 
     subgraph AuthPages [Kimlik Doğrulama]
-        Login[Auth/Login.razor]
-        Register[Auth/Register.razor]
-        Forgot[Auth/ForgotPassword.razor]
+        Login["Auth/Login.razor"]
+        Register["Auth/Register.razor"]
+        Forgot["Auth/ForgotPassword.razor"]
     end
 
     subgraph MainLayout [Ana Uygulama Düzeni]
-        Nav[Sidebar / Navbar]
-        Index[Index.razor (Ana Akış)]
-        Discover[Discover.razor (Keşfet)]
-        Notifications[Notifications.razor (Bildirimler)]
-        Account[Account / Profile]
-        Settings[Settings.razor (Ayarlar)]
-        Sandbox[Sandbox.razor (Oyun/Test)]
+        Nav["Sidebar / Navbar"]
+        Index["Index.razor (Ana Akış)"]
+        Discover["Discover.razor (Keşfet)"]
+        Notifications["Notifications.razor (Bildirimler)"]
+        Account["Account / Profile"]
+        Settings["Settings.razor (Ayarlar)"]
+        Sandbox["Sandbox.razor (Oyun/Test)"]
     end
 
     Login --> |Success| Index
