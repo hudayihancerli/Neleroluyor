@@ -42,11 +42,21 @@ graph LR
     User["User (Kullanıcı)"] --> AppRouter
 
     AppRouter --> AuthState
-    AuthState --> |Unauthenticated| Auth_Pages
+    
+    AuthState --> |Unauthenticated| Login
+    AuthState --> |Unauthenticated| Register
+    AuthState --> |Unauthenticated| Forgot
+
     AuthState --> |Authenticated| MainLayout
 
-    MainLayout --> Main_Pages
-    MainLayout --> Shared_Components
+    MainLayout -.-> Index
+    MainLayout -.-> Discover
+    MainLayout -.-> Notifications
+    MainLayout -.-> Settings
+    MainLayout -.-> Onboarding
+    MainLayout -.-> Sandbox
+    MainLayout -.-> Loader
+    MainLayout -.-> ReportModal
 
     Login --> |Giriş Başarılı| Index
     Register --> |Kayıt Başarılı| Login
