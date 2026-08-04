@@ -6,7 +6,10 @@ public class CommentDto
     public string Url { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
+    public string? AvatarUrl { get; set; }
+    public Guid? ParentCommentId { get; set; }
     public List<ReactionDto> Reactions { get; set; } = new();
+    public List<CommentDto> Replies { get; set; } = new();
     public DateTime CreatedAt { get; set; }
 }
 
@@ -21,6 +24,8 @@ public class CreateCommentRequest
 {
     public string Url { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
+    /// <summary>Dolu ise bu yorum bir cevaptır (threaded comment).</summary>
+    public Guid? ParentCommentId { get; set; }
 }
 
 public class DiscoverDto

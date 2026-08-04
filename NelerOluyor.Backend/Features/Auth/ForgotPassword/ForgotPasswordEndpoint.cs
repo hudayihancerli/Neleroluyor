@@ -1,11 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Backend.Services;
-using NelerOluyor.Shared.DTOs;
-using NelerOluyor.Models;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Middlewares.Filters;
+using NelerOluyor.Shared.DTOs;
 
 namespace NelerOluyor.Backend.Features.Auth.ForgotPassword;
 
@@ -25,33 +22,13 @@ public class ForgotPasswordEndpoint : IEndpoint
 
     private async Task<IResult> HandleAsync(
         [FromBody] ForgotPasswordRequest req,
-        [FromServices] AppDbContext db,
-        [FromServices] IEmailService emailService,
+        [FromServices] IAuthService authService,
         [FromServices] IResponseHelper responseHelper,
         HttpContext context,
         LinkGenerator linkGenerator)
     {
-        var user = await db.Users
-            .Include(u => u.Detail)
-            .FirstOrDefaultAsync(u => u.Email == req.Email);
-        if (user == null)
-        {
-            return responseHelper.Success(new
-            {
-                Message = "Kod gönderildi."
-            });
-        }
-        
-        var code = new Random().Next(100000, 999999).ToString();
-        if (user.Detail != null)
-        {
-            user.Detail.ResetCode = code;
-            user.Detail.ResetCodeExpires = DateTime.UtcNow.AddHours(2);
-            await db.SaveChangesAsync();
-        }
-        
-        await emailService.SendPasswordResetEmailAsync(user.Email, user.Username, code);
-        
+        await authService.ForgotPasswordAsync(req.Email);
+
         var redirectUrl = linkGenerator.GetPathByName(context, "ResetPassword");
         return responseHelper.Success(new { Message = "Kod gönderildi." }, "Kod gönderildi", 200, redirectUrl);
     }

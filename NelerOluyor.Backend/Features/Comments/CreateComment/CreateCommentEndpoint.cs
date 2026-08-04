@@ -1,14 +1,11 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
+using Microsoft.AspNetCore.SignalR;
+using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Models;
-using NelerOluyor.Models.Entities;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
+using NelerOluyor.Backend.Middlewares.Filters;
+using NelerOluyor.Backend.Hubs;
 using NelerOluyor.Shared.DTOs;
 
 namespace NelerOluyor.Backend.Features.Comments.CreateComment;
@@ -19,60 +16,39 @@ public class CreateCommentEndpoint : IEndpoint
     {
         app.MapPost("/api/comments", HandleAsync)
            .RequireAuthorization()
+           .RequireRateLimiting("CommentLimit") // 5 dakikada max 20 yorum
            .WithTags("Comments")
            .WithName("CreateComment")
-           .WithSummary("Yeni bir yorum ekler");
+           .WithSummary("Yeni bir yorum ekler")
+           .AddEndpointFilter<ValidationFilter<CreateCommentRequest>>();
     }
 
     private async Task<IResult> HandleAsync(
         [FromBody] CreateCommentRequest req,
-        ClaimsPrincipal userClaims, 
-        [FromServices] AppDbContext db, 
-        [FromServices] IJsonLocalizer loc, 
-        [FromServices] IResponseHelper res)
+        ClaimsPrincipal userClaims,
+        [FromServices] ICommentService commentService,
+        [FromServices] IResponseHelper res,
+        [FromServices] IHubContext<CommentHub> hubContext)
     {
-        var userIdStr = userClaims.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(userIdStr, out var userId)) 
-            return res.Error(loc["UserNotFound"] ?? "Unauthorized", 401);
-        
-        var comment = new Comment
-        {
-            Id = Guid.NewGuid(),
-            Url = req.Url,
-            Content = req.Content,
-            UserId = userId,
-            CreatedAt = DateTime.UtcNow
-        };
-        
-        db.Comments.Add(comment);
+        var userId = userClaims.GetUserId();
+        var username = userClaims.GetUsername();
 
-        var mentionedUsernames = System.Text.RegularExpressions.Regex.Matches(req.Content, @"@([a-zA-Z0-9_.]+)")
-            .Select(m => m.Groups[1].Value)
-            .Distinct()
-            .ToList();
-            
-        if (mentionedUsernames.Any())
+        var result = await commentService.CreateCommentAsync(req, userId, username);
+
+        // ── SignalR Broadcast ──────────────────────────────────────────────
+        // 1. Aynı URL odasındaki herkese yeni yorumu gönder
+        await hubContext.Clients
+            .Group(CommentHub.GetGroupName(result.Url))
+            .SendAsync("NewComment", result.Comment);
+
+        // 2. Mention bildirimleri için etkilenen kullanıcılara push
+        foreach (var notif in result.Notifications)
         {
-            var mentionedUsers = await db.Users.Where(u => mentionedUsernames.Contains(u.Username)).ToListAsync();
-            var currentUsername = userClaims.FindFirst(ClaimTypes.Name)?.Value ?? "Birisi";
-            
-            foreach (var u in mentionedUsers)
-            {
-                if (u.Id != userId)
-                {
-                    db.Notifications.Add(new Notification
-                    {
-                        Id = Guid.NewGuid(),
-                        UserId = u.Id,
-                        Type = "Mention",
-                        Message = $"{currentUsername} sizi bir yorumda etiketledi.",
-                        Url = req.Url
-                    });
-                }
-            }
+            await hubContext.Clients
+                .Group(CommentHub.GetUserGroupName(notif.Id.ToString()))
+                .SendAsync("NewNotification", notif);
         }
 
-        await db.SaveChangesAsync();
         return res.Created<object>(null, "Yorum eklendi.");
     }
 }

@@ -1,22 +1,19 @@
-using Microsoft.EntityFrameworkCore;
-using NelerOluyor.Models;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using System.Net;
 
 namespace NelerOluyor.Backend.Middlewares;
 
 public class IpRestrictionMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context, AppDbContext db)
+    public async Task InvokeAsync(HttpContext context, IBannedIpCache bannedIpCache)
     {
         var remoteIp = context.Connection.RemoteIpAddress?.ToString();
 
         if (remoteIp != null)
         {
-            // TODO: [PERFORMANS - 100k TPS KURALI] 
-            // Her HTTP isteğinde veritabanına sorgu atmak çok ciddi darboğaz (bottleneck) yaratır!
-            // Şimdilik DB'den okuyoruz ancak bu liste yakında Redis (IDistributedCache) veya 
-            // bellekte (In-Memory FrozenSet) tutulacak şekilde refactor edilmelidir.
-            var isBanned = await db.BannedIps.AnyAsync(b => b.IpAddress == remoteIp);
+            // [PERFORMANS FIX] Artık her istekte DB sorgusu yapılmıyor.
+            // Bellekteki FrozenSet'ten O(1) okuma yapılır.
+            var isBanned = await bannedIpCache.IsBannedAsync(remoteIp);
             
             if (isBanned)
             {

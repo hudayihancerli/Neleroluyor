@@ -1,0 +1,310 @@
+�
+$f2b45926-44b8-484b-bff4-2f1dcdb15a07Inbox8"Mail Delivery Subsystem" <mailer-daemon@googlemail.com>"m.hudayihancerli@gmail.com*&Delivery Status Notification (Failure)2�
+<html>
+<head>
+<style>
+* {
+font-family:Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+</style>
+</head>
+<body>
+<table cellpadding="0" cellspacing="0" class="email-wrapper" style="padding-top:32px;background-color:#ffffff;"><tbody>
+<tr><td>
+<table cellpadding=0 cellspacing=0><tbody>
+<tr><td style="max-width:560px;padding:24px 24px 32px;background-color:#fafafa;border:1px solid #e0e0e0;border-radius:2px">
+<img style="padding:0 24px 16px 0;float:left" width=72 height=72 alt="Hata Simgesi" src="cid:icon.png">
+<table style="min-width:272px;padding-top:8px"><tbody>
+<tr><td><h2 style="font-size:20px;color:#212121;font-weight:bold;margin:0">
+Adres bulunamadı
+</h2></td></tr>
+<tr><td style="padding-top:20px;color:#757575;font-size:16px;font-weight:normal;text-align:left">
+<a style='color:#212121;text-decoration:none'><b>test@gmail.com</b></a> e-posta adresi bulunamadığından veya e-posta alamadığından iletiniz teslim edilemedi.
+</td></tr>
+<tr><td style="padding-top:24px;color:#4285F4;font-size:14px;font-weight:bold;text-align:left">
+<a style="text-decoration:none" href="https://support.google.com/mail/?p=NoSuchUser">DAHA FAZLA BİLGİ</a>
+</td></tr>
+</tbody></table>
+</td></tr>
+</tbody></table>
+</td></tr>
+<tr style="border:none;background-color:#fff;font-size:12.8px;width:90%">
+<td align="left" style="padding:48px 10px">
+Sunucudan gelen yanıt:<br/>
+<p style="font-family:monospace">
+550 5.1.1 The email account that you tried to reach does not exist. Please try double-checking the recipient's email address for typos or unnecessary spaces. For more information, go to https://support.google.com/mail/?p=NoSuchUser 5b1f17b1804b1-4955d6d9e3dsor7291365e9.19 - gsmtp
+</p>
+</td>
+</tr>
+</tbody></table>
+</body>
+</html>
+:�������?@���
+$cd1107e7-0d5b-44bd-83c2-a4aa6e5ee4e7Inbox%"System" <m.hudayihancerli@gmail.com>"m.hudayihancerli@gmail.com*m.hudayihancerli@gmail.com2m.hudayihancerli@gmail.com
+:��齭��?@���A
+$e4226d9f-32f8-4b07-b6b7-b7dca33e6dc8Inbox "OpenAI" <noreply@tm.openai.com>"m.hudayihancerli@gmail.com*"New sign-in to your OpenAI account2�?<!DOCTYPE html>
+<html>
+<head>
+  
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <title>New sign-in to your OpenAI account</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style type="text/css">
+  /**
+   * Google webfonts. Recommended to include the .woff version for cross-client compatibility.
+   */
+  @media screen {
+    @font-face {
+      font-family: Colfax;
+      src: url(https://openai-public.s3-us-west-2.amazonaws.com/beta/fonts/ColfaxAIRegular.woff2);
+      font-weight: normal;
+    }
+
+    @font-face {
+      font-family: Colfax;
+      src: url(https://openai-public.s3-us-west-2.amazonaws.com/beta/fonts/ColfaxAIMedium.woff2);
+      font-weight: bold;
+    }
+  }
+
+  /**
+   * Avoid browser level font resizing.
+   * 1. Windows Mobile
+   * 2. iOS / OSX
+   */
+  body,
+  table,
+  td,
+  a {
+    -ms-text-size-adjust: 100%; /* 1 */
+    -webkit-text-size-adjust: 100%; /* 2 */
+    font-family: Colfax, Helvetica, Arial, sans-serif;
+  }
+
+  /**
+   * Remove extra space added to tables and cells in Outlook.
+   */
+  table,
+  td {
+    mso-table-rspace: 0pt;
+    mso-table-lspace: 0pt;
+  }
+
+  /**
+   * Better fluid images in Internet Explorer.
+   */
+  img {
+    -ms-interpolation-mode: bicubic;
+  }
+
+  /**
+   * Remove blue links for iOS devices.
+   */
+  a[x-apple-data-detectors] {
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /**
+   * Fix centering issues in Android 4.4.
+   */
+  div[style*="margin: 16px 0;"] {
+    margin: 0 !important;
+  }
+
+  body {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /**
+   * Collapse table borders to avoid space between cells.
+   */
+  table {
+    border-collapse: collapse !important;
+  }
+
+  a {
+    color: #10A37F;
+  }
+
+  img {
+    height: auto;
+    line-height: 100%;
+    text-decoration: none;
+    border: 0;
+    outline: none;
+  }
+
+  h1 {
+      font-size: 26px;
+      line-height: 1.4;
+      font-weight: 700;
+      margin: 0;
+  }
+  h2 {
+      font-size: 24px;
+      line-height: 1.4;
+      font-weight: 700;
+      margin: 0;
+  }
+  p {
+      margin: 0;
+  }
+  p + p {
+      margin-top: 16px;
+  }
+  </style>
+
+  
+</head>
+<body style="background-color: #ffffff;">
+
+  <div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;">
+      
+New sign-in details for your OpenAI account.
+
+  </div>
+
+  <!-- start body -->
+  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <!-- start body block -->
+    <tr>
+      <td align="center">
+        <!--[if (gte mso 9)|(IE)]>
+        <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
+        <tr>
+        <td align="center" valign="top" width="600">
+        <![endif]-->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 560px;background-color:#fff;">
+            <!-- header image -->
+            <tr>
+                <td valign="top" style="padding: 27px 20px 24px 15px;">
+                    <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0" style="min-width:100%;">
+                        <tbody><tr>
+                            <td valign="top" style="padding-top: 0; padding-bottom: 0; text-align:left;">
+                                
+                                <img align="left" alt="" src="https://cdn.openai.com/API/logo-assets/openai-logo-email-header-1.png" width="560" height="168" style="width:140px; max-width:100%; padding-bottom: 0; display: inline !important; vertical-align: bottom;">
+                                
+                            </td>
+                        </tr>
+                        </tbody></table>
+                </td>
+            </tr>
+
+          
+<tr>
+  <td align="left" bgcolor="#ffffff" style="padding: 16px 24px; font-size: 16px; line-height: 24px; color: #000000;">
+    <p>Hello,</p>
+    <p>
+      We noticed a new sign-in to your OpenAI account.
+    </p>
+    
+    <p><strong>App</strong>: ChatGPT Web</p>
+    
+    
+    <p><strong>Time</strong>: July 20, 2026 at 9:31 PM (+03)</p>
+    
+    
+    <p><strong>Approximate location</strong>: Mersin, TR</p>
+    
+    
+    <p><strong>Device</strong>: Firefox on Linux</p>
+    
+    <p>&nbsp;</p>
+    <p>
+      If this was you, no action is needed.
+    </p>
+    <p>
+      If you don't recognize this activity, please
+      <a
+        href="https://u20216706.ct.sendgrid.net/ls/click?upn=u001.IQLfsj4kk-2BK7JhymNusRMvWmnkLomVjgxFpxUVYEkxqorI8ICh1R9gUvwGo-2FHXAoyX1Cja-2Bpu31xJ28JRCCCF0gvzJqef0QT75qbwaBkC7Y-3DCzoG_QIjnuqSIvONQ6YL7NwOTgcpGljKmTauJ0Z9xds0RfRjqGqg3JdBHBirhyMGwSohzFAY4Il7ZIm1wgWPf4EM02QsQcarvYpuzQNyMN9594KciDsgzKBdVHTsfdTjH6YY2is9hL7DaUWPQskmcAN98KFM7wlDlcSXDULq-2Fqv2-2FFECAtQkCDCPG87Y96wC44iiHhpe4l-2BHV-2BmvCfvx2YbDUsz3aLtJNBIyGlFYEEfyklkdO64i-2Ff2dlyPfPiXnfDloHbKkSc3jNsVERXN7rC3RnBtKqn-2BO7FP7g2YBOLhnXHFzpAJ8Ek3U4BxhoQMPvzAocoGIDhqCK4NiwJL8E6JvEJEMM5DItrPHp2B-2FgO3gJQ4AUqqvoGgcfAMuxum45vDq7oSRuJYjtWyZVSFtIWYobYTu2dNRnZuvMwoYsCNjdEdg-3D"
+        style="color: #000000; text-decoration: underline;"
+      >
+        review your account security
+      </a>
+      right away.
+    </p>
+    <p>&nbsp;</p>
+    <p>
+      Best,<br />
+      <strong>OpenAI</strong>
+    </p>
+  </td>
+</tr>
+
+
+        </table>
+        <!--[if (gte mso 9)|(IE)]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+      </td>
+    </tr>
+    <!-- end body block -->
+
+    <!-- start footer -->
+    <tr>
+      <td align="center" style="padding: 24px;">
+        <!--[if (gte mso 9)|(IE)]>
+        <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
+        <tr>
+        <td align="center" valign="top" width="600">
+        <![endif]-->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px;">
+            
+<tr>
+  <td align="left" style="padding: 4px 24px; font-size: 14px; line-height: 20px; color: #000000;">
+    <p style="margin: 0;">
+      If you have any questions please contact us through our
+      <a
+        href="https://u20216706.ct.sendgrid.net/ls/click?upn=u001.IQLfsj4kk-2BK7JhymNusRMmfwoG2v3nTgHW39-2Fobue0vS8iPJK05Qsdjl1qKLmoz-2FP5RM_QIjnuqSIvONQ6YL7NwOTgcpGljKmTauJ0Z9xds0RfRjqGqg3JdBHBirhyMGwSohzFAY4Il7ZIm1wgWPf4EM02QsQcarvYpuzQNyMN9594KciDsgzKBdVHTsfdTjH6YY2is9hL7DaUWPQskmcAN98KFM7wlDlcSXDULq-2Fqv2-2FFECAtQkCDCPG87Y96wC44iiHhpe4l-2BHV-2BmvCfvx2YbDUsz3aLtJNBIyGlFYEEfyklkdO64i-2Ff2dlyPfPiXnfDloH36EjyM9NQE82oActmRpIUbMFDf3DLu-2BqeIIaV7QXd-2FYt4cTfTMJ9Tc-2Ff-2F6iKEkJcoBiD7ffgbidq-2Bo1kHxsLU8F-2BQoXylUorIIyEcTY3Y5XnKNu-2BW4pN6oprP0QxTkENsGA5ZOlVLaSJXP3ntdNdKlTcaU9SX-2B2ChFOI0VI6PDw-3D"
+        style="color: #000000; text-decoration: underline;"
+      >help center</a>
+    </p>
+  </td>
+</tr>
+
+        </table>
+        <!--[if (gte mso 9)|(IE)]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+      </td>
+    </tr>
+    <!-- end footer -->
+
+  </table>
+  <!-- end body -->
+  <div class="debug-string" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #ececf1; opacity: 0;">
+      
+  </div>
+
+<img src="https://u20216706.ct.sendgrid.net/wf/open?upn=u001.eFytipSxWSls1qnrqbWwMJdisfMQG9cYybZHeUFG3erRlfRYO1L3g2oJK5vtUahQy42fcPoLeq4zBnqM7EfLK0nEsViO2NqJM-2Bu0ojfms1LBFG-2BgdZyPsapGninzXjmfNyAxSKUEH7S6O7yAhoD2fr2z3POmC1hVGg1qj2E1WUancNtJ53lls8MCmi8lnLsML67Cr8uEZE-2BklL31URkkd2EOCbgkARuGISJttm2cDu1Zhh9WuSQ9-2Ffsn7kfwEHeSQyTTkEJJDhIzeP1bUVJ6XBrnmdoeidkq11bsdiVCYZtWvt1oW6Z1gy5aNg1FtQInkHgXisJtrVRln-2BkvPMo5SE4sOxxAO3CvfDeGxZXhVErOFWO1rUHc1EH8U0OMAtTNloGw1kR9ewY2Ek4CoZhES3sYusKIoU7hJ5pLSXbwqKg-3D" alt="" width="1" height="1" border="0" style="height:1px !important;width:1px !important;border-width:0 !important;margin-top:0 !important;margin-bottom:0 !important;margin-right:0 !important;margin-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;padding-right:0 !important;padding-left:0 !important;"/></body>
+</html>
+:�򑗯��?@���'
+$3ac657d3-4ca3-4974-b85b-f779a494f1b3Inbox'"Google" <no-reply@accounts.google.com>"m.hudayihancerli@gmail.com*Güvenlik uyarısı2�&<!DOCTYPE html><html lang="en"><head><meta name="format-detection" content="email=no"/><meta name="format-detection" content="date=no"/><style nonce="QTzSsC-YkskK5sU0Hv7JyA">.awl a {color: #FFFFFF; text-decoration: none;} .abml a {color: #000000; font-family: Roboto-Medium,Helvetica,Arial,sans-serif; font-weight: bold; text-decoration: none;} .adgl a {color: rgba(0, 0, 0, 0.87); text-decoration: none;} .afal a {color: #b0b0b0; text-decoration: none;} @media screen and (min-width: 600px) {.v2sp {padding: 6px 30px 0px;} .v2rsp {padding: 0px 10px;}} @media screen and (min-width: 600px) {.mdv2rw {padding: 40px 40px;}} </style><link href="//fonts.googleapis.com/css?family=Google+Sans" rel="stylesheet" type="text/css" nonce="QTzSsC-YkskK5sU0Hv7JyA"/></head><body style="margin: 0; padding: 0;" bgcolor="#FFFFFF"><table width="100%" height="100%" style="min-width: 348px;" border="0" cellspacing="0" cellpadding="0" lang="en"><tr height="32" style="height: 32px;"><td></td></tr><tr align="center"><td><div itemscope itemtype="//schema.org/EmailMessage"><div itemprop="action" itemscope itemtype="//schema.org/ViewAction"><link itemprop="url" href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573001687?rfn%3D269%26rfnc%3D1%26eid%3D534670394193755954%26et%3D0"/><meta itemprop="name" content="Etkinliği İncele"/></div></div><table border="0" cellspacing="0" cellpadding="0" style="padding-bottom: 20px; max-width: 516px; min-width: 220px;"><tr><td width="8" style="width: 8px;"></td><td><div style="border-style: solid; border-width: thin; border-color:#dadce0; border-radius: 8px; padding: 40px 20px;" align="center" class="mdv2rw"><img src="https://www.gstatic.com/images/branding/googlelogo/2x/googlelogo_color_74x24dp.png" width="74" height="24" aria-hidden="true" style="margin-bottom: 16px;" alt="Google"><div style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;border-bottom: thin solid #dadce0; color: rgba(0,0,0,0.87); line-height: 32px; padding-bottom: 24px;text-align: center; word-break: break-word;"><div style="font-size: 24px;">Oturum açmak için kullanılan uygulama şifresi kaldırıldı </div><table align="center" style="margin-top:8px;"><tr style="line-height: normal;"><td align="right" style="padding-right:8px;"><img width="20" height="20" style="width: 20px; height: 20px; vertical-align: sub; border-radius: 50%;;" src="https://lh3.googleusercontent.com/a/ACg8ocIqVQ6N-TtyRQQ1qJlT4iWcI5uFBrBiUYAh-HkMD_UgN1k9ZnLgHg=s96-c" alt=""></td><td><a style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.87); font-size: 14px; line-height: 20px;">m.hudayihancerli@gmail.com</a></td></tr></table> </div><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif; font-size: 14px; color: rgba(0,0,0,0.87); line-height: 20px;padding-top: 20px; text-align: left;">Bu şifreyi siz kaldırmadıysanız birisi hesabınızı kullanıyor olabilir. Hesabınızı şimdi kontrol edip güvenliğini sağlayın.<div style="padding-top: 32px; text-align: center;"><a href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573001687?rfn%3D269%26rfnc%3D1%26eid%3D534670394193755954%26et%3D0" target="_blank" link-id="main-button-link" style="font-family: &#39;Google Sans Flex&#39;,&#39;Google Sans Text&#39;,&#39;Google Sans&#39;,&#39;Noto Sans&#39;,Arial,Helvetica,sans-serif; line-height: 16px; color: #ffffff; font-weight: 500; text-decoration: none; font-size: 14px;display:inline-block;padding: 12px 24px;background-color: #0b57d0; border-radius: 9999px; min-width: 64px;">Etkinliği kontrol et</a></div></div><div style="padding-top: 20px; font-size: 12px; line-height: 16px; color: #5f6368; letter-spacing: 0.3px; text-align: center">Güvenlik etkinliğini şu sayfada da görebilirsiniz:<br><a href="https://myaccount.google.com/notifications" style="text-decoration: none; color: #4285F4;" target="_blank">https://myaccount.google.com/notifications</a></div></div><div style="text-align: left;"><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;"><div>Bu e-posta sizi Google Hesabınız ve hizmetlerinizdeki önemli değişiklikler hakkında bilgilendirmek için gönderilmiştir.</div><div style="direction: ltr;">&copy; 2026 Google LLC, <a class="afal" style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;">1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</a></div></div></div></td><td width="8" style="width: 8px;"></td></tr></table></td></tr><tr height="32" style="height: 32px;"><td></td></tr></table></body></html>:�������?@���'
+$bd3183de-979d-4626-9355-51d3a041a5feInbox'"Google" <no-reply@accounts.google.com>"m.hudayihancerli@gmail.com*Güvenlik uyarısı2�&<!DOCTYPE html><html lang="en"><head><meta name="format-detection" content="email=no"/><meta name="format-detection" content="date=no"/><style nonce="nk0LWJpcT6Ux9uoPrDyGyA">.awl a {color: #FFFFFF; text-decoration: none;} .abml a {color: #000000; font-family: Roboto-Medium,Helvetica,Arial,sans-serif; font-weight: bold; text-decoration: none;} .adgl a {color: rgba(0, 0, 0, 0.87); text-decoration: none;} .afal a {color: #b0b0b0; text-decoration: none;} @media screen and (min-width: 600px) {.v2sp {padding: 6px 30px 0px;} .v2rsp {padding: 0px 10px;}} @media screen and (min-width: 600px) {.mdv2rw {padding: 40px 40px;}} </style><link href="//fonts.googleapis.com/css?family=Google+Sans" rel="stylesheet" type="text/css" nonce="nk0LWJpcT6Ux9uoPrDyGyA"/></head><body style="margin: 0; padding: 0;" bgcolor="#FFFFFF"><table width="100%" height="100%" style="min-width: 348px;" border="0" cellspacing="0" cellpadding="0" lang="en"><tr height="32" style="height: 32px;"><td></td></tr><tr align="center"><td><div itemscope itemtype="//schema.org/EmailMessage"><div itemprop="action" itemscope itemtype="//schema.org/ViewAction"><link itemprop="url" href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573003632?rfn%3D269%26rfnc%3D1%26eid%3D-4747094603243896710%26et%3D0"/><meta itemprop="name" content="Etkinliği İncele"/></div></div><table border="0" cellspacing="0" cellpadding="0" style="padding-bottom: 20px; max-width: 516px; min-width: 220px;"><tr><td width="8" style="width: 8px;"></td><td><div style="border-style: solid; border-width: thin; border-color:#dadce0; border-radius: 8px; padding: 40px 20px;" align="center" class="mdv2rw"><img src="https://www.gstatic.com/images/branding/googlelogo/2x/googlelogo_color_74x24dp.png" width="74" height="24" aria-hidden="true" style="margin-bottom: 16px;" alt="Google"><div style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;border-bottom: thin solid #dadce0; color: rgba(0,0,0,0.87); line-height: 32px; padding-bottom: 24px;text-align: center; word-break: break-word;"><div style="font-size: 24px;">Oturum açmak için kullanılan uygulama şifresi kaldırıldı </div><table align="center" style="margin-top:8px;"><tr style="line-height: normal;"><td align="right" style="padding-right:8px;"><img width="20" height="20" style="width: 20px; height: 20px; vertical-align: sub; border-radius: 50%;;" src="https://lh3.googleusercontent.com/a/ACg8ocIqVQ6N-TtyRQQ1qJlT4iWcI5uFBrBiUYAh-HkMD_UgN1k9ZnLgHg=s96-c" alt=""></td><td><a style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.87); font-size: 14px; line-height: 20px;">m.hudayihancerli@gmail.com</a></td></tr></table> </div><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif; font-size: 14px; color: rgba(0,0,0,0.87); line-height: 20px;padding-top: 20px; text-align: left;">Bu şifreyi siz kaldırmadıysanız birisi hesabınızı kullanıyor olabilir. Hesabınızı şimdi kontrol edip güvenliğini sağlayın.<div style="padding-top: 32px; text-align: center;"><a href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573003632?rfn%3D269%26rfnc%3D1%26eid%3D-4747094603243896710%26et%3D0" target="_blank" link-id="main-button-link" style="font-family: &#39;Google Sans Flex&#39;,&#39;Google Sans Text&#39;,&#39;Google Sans&#39;,&#39;Noto Sans&#39;,Arial,Helvetica,sans-serif; line-height: 16px; color: #ffffff; font-weight: 500; text-decoration: none; font-size: 14px;display:inline-block;padding: 12px 24px;background-color: #0b57d0; border-radius: 9999px; min-width: 64px;">Etkinliği kontrol et</a></div></div><div style="padding-top: 20px; font-size: 12px; line-height: 16px; color: #5f6368; letter-spacing: 0.3px; text-align: center">Güvenlik etkinliğini şu sayfada da görebilirsiniz:<br><a href="https://myaccount.google.com/notifications" style="text-decoration: none; color: #4285F4;" target="_blank">https://myaccount.google.com/notifications</a></div></div><div style="text-align: left;"><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;"><div>Bu e-posta sizi Google Hesabınız ve hizmetlerinizdeki önemli değişiklikler hakkında bilgilendirmek için gönderilmiştir.</div><div style="direction: ltr;">&copy; 2026 Google LLC, <a class="afal" style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;">1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</a></div></div></div></td><td width="8" style="width: 8px;"></td></tr></table></td></tr><tr height="32" style="height: 32px;"><td></td></tr></table></body></html>:����?@���'
+$8f81b297-79ae-4a9b-a08b-d06e583233a1Inbox'"Google" <no-reply@accounts.google.com>"m.hudayihancerli@gmail.com*Güvenlik uyarısı2�&<!DOCTYPE html><html lang="en"><head><meta name="format-detection" content="email=no"/><meta name="format-detection" content="date=no"/><style nonce="dFQTHpGCVFUhijqXd2fAgA">.awl a {color: #FFFFFF; text-decoration: none;} .abml a {color: #000000; font-family: Roboto-Medium,Helvetica,Arial,sans-serif; font-weight: bold; text-decoration: none;} .adgl a {color: rgba(0, 0, 0, 0.87); text-decoration: none;} .afal a {color: #b0b0b0; text-decoration: none;} @media screen and (min-width: 600px) {.v2sp {padding: 6px 30px 0px;} .v2rsp {padding: 0px 10px;}} @media screen and (min-width: 600px) {.mdv2rw {padding: 40px 40px;}} </style><link href="//fonts.googleapis.com/css?family=Google+Sans" rel="stylesheet" type="text/css" nonce="dFQTHpGCVFUhijqXd2fAgA"/></head><body style="margin: 0; padding: 0;" bgcolor="#FFFFFF"><table width="100%" height="100%" style="min-width: 348px;" border="0" cellspacing="0" cellpadding="0" lang="en"><tr height="32" style="height: 32px;"><td></td></tr><tr align="center"><td><div itemscope itemtype="//schema.org/EmailMessage"><div itemprop="action" itemscope itemtype="//schema.org/ViewAction"><link itemprop="url" href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573012817?rfn%3D20%26rfnc%3D1%26eid%3D1995132096313738278%26et%3D0"/><meta itemprop="name" content="Etkinliği İncele"/></div></div><table border="0" cellspacing="0" cellpadding="0" style="padding-bottom: 20px; max-width: 516px; min-width: 220px;"><tr><td width="8" style="width: 8px;"></td><td><div style="border-style: solid; border-width: thin; border-color:#dadce0; border-radius: 8px; padding: 40px 20px;" align="center" class="mdv2rw"><img src="https://www.gstatic.com/images/branding/googlelogo/2x/googlelogo_color_74x24dp.png" width="74" height="24" aria-hidden="true" style="margin-bottom: 16px;" alt="Google"><div style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;border-bottom: thin solid #dadce0; color: rgba(0,0,0,0.87); line-height: 32px; padding-bottom: 24px;text-align: center; word-break: break-word;"><div style="font-size: 24px;">Hesabınızda oturum açmak için uygulama şifresi oluşturuldu </div><table align="center" style="margin-top:8px;"><tr style="line-height: normal;"><td align="right" style="padding-right:8px;"><img width="20" height="20" style="width: 20px; height: 20px; vertical-align: sub; border-radius: 50%;;" src="https://lh3.googleusercontent.com/a/ACg8ocIqVQ6N-TtyRQQ1qJlT4iWcI5uFBrBiUYAh-HkMD_UgN1k9ZnLgHg=s96-c" alt=""></td><td><a style="font-family: &#39;Google Sans&#39;,Roboto,RobotoDraft,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.87); font-size: 14px; line-height: 20px;">m.hudayihancerli@gmail.com</a></td></tr></table> </div><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif; font-size: 14px; color: rgba(0,0,0,0.87); line-height: 20px;padding-top: 20px; text-align: left;">NelerOluyorTest için bu şifreyi siz oluşturmadıysanız birisi hesabınızı kullanıyor olabilir. Hesabınızı şimdi kontrol edip güvenliğini sağlayın.<div style="padding-top: 32px; text-align: center;"><a href="https://accounts.google.com/AccountChooser?Email=m.hudayihancerli@gmail.com&amp;continue=https://myaccount.google.com/alert/nt/1784573012817?rfn%3D20%26rfnc%3D1%26eid%3D1995132096313738278%26et%3D0" target="_blank" link-id="main-button-link" style="font-family: &#39;Google Sans Flex&#39;,&#39;Google Sans Text&#39;,&#39;Google Sans&#39;,&#39;Noto Sans&#39;,Arial,Helvetica,sans-serif; line-height: 16px; color: #ffffff; font-weight: 500; text-decoration: none; font-size: 14px;display:inline-block;padding: 12px 24px;background-color: #0b57d0; border-radius: 9999px; min-width: 64px;">Etkinliği kontrol et</a></div></div><div style="padding-top: 20px; font-size: 12px; line-height: 16px; color: #5f6368; letter-spacing: 0.3px; text-align: center">Güvenlik etkinliğini şu sayfada da görebilirsiniz:<br><a href="https://myaccount.google.com/notifications" style="text-decoration: none; color: #4285F4;" target="_blank">https://myaccount.google.com/notifications</a></div></div><div style="text-align: left;"><div style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;"><div>Bu e-posta sizi Google Hesabınız ve hizmetlerinizdeki önemli değişiklikler hakkında bilgilendirmek için gönderilmiştir.</div><div style="direction: ltr;">&copy; 2026 Google LLC, <a class="afal" style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif;color: rgba(0,0,0,0.54); font-size: 11px; line-height: 18px; padding-top: 12px; text-align: center;">1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</a></div></div></div></td><td width="8" style="width: 8px;"></td></tr></table></td></tr><tr height="32" style="height: 32px;"><td></td></tr></table></body></html>:��٨���?@���
+$6d75c3b8-5aba-49ff-8f2a-786492554a21Inbox7"Mahmut hüdayi Hançerli" <m.hudayihancerli@gmail.com>"7"Mahmut hüdayi Hançerli" <m.hudayihancerli@gmail.com>*m.hudayihancerli@gmail.com2�<div dir="ltr"><div><br clear="all"></div><div><div dir="ltr" class="gmail_signature" data-smartmail="gmail_signature"><div dir="ltr"><div><font face="verdana, sans-serif">Merhabalar,</font></div><div><font face="verdana, sans-serif"><br></font></div><div><font face="verdana, sans-serif">iyi çalışmalar.</font></div><div><font face="verdana, sans-serif"><b><br></b></font></div><div>----</div><font face="verdana, sans-serif"><div style="font-weight:bold"><b>Mahmut Hüdayi Hançerli</b><br></div><div><a href="http://hudayihancerli.art" target="_blank"><font color="#000000">Web Sayfam - hudayihancerli</font></a><br></div></font></div></div></div></div>
+:�������?@���
+$55089473-aeb8-4d40-a6e0-bfa71e8f69bbInbox%"System" <m.hudayihancerli@gmail.com>"m.hudayihancerli@gmail.com*m.hudayihancerli@gmail.com2m.hudayihancerli@gmail.com
+:��ȵ���?@���
+$269f84be-39c4-478a-9088-8a1e49f693f9Inbox%"System" <m.hudayihancerli@gmail.com>"m.hudayihancerli@gmail.com*m.hudayihancerli@gmail.com2m.hudayihancerli@gmail.com
+:�ܫ����?@���
+$57611b06-0e03-424d-84ed-3b10ef679ea5Inbox%"System" <m.hudayihancerli@gmail.com>"m.hudayihancerli@gmail.com*4m.hudayihancerli@gmail.comm.hudayihancerli@gmail.com2m.hudayihancerli@gmail.com
+:̝�����?@���(
+$813b1f21-2a68-4c3a-9512-24e4559f6aebInbox&"Google" <families-noreply@google.com>"m.hudayihancerli@gmail.com*PMustafa kemal adlı çocuğun cihazına Stickman Partisi 2 3 4 Oyunlar yüklendi2�&<body style="background: #fff; margin: auto; max-width: 600px; min-width: 348px; padding: 0 0;"><div style="background: #fff; padding: 32px 0 16px 0;"><img style="height: 32px; padding: 0 0" alt="Google" src="https://ssl.gstatic.com/images/branding/googlelogo/2x/googlelogo_color_120x44dp.png"/></div><div style="color: #fff; background: #4184f3; font: 400 24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; padding: 72px 32px 16px 32px;">Mustafa kemal adlı çocuğun uygulama yükleme işlemini inceleyin</div><div style="background: #fafafa; padding: 0 0 40px 0; border: 1px solid #f0f0f0; border-bottom: 1px solid #c0c0c0; border-top: 0; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;"><div style="color: rgba(0, 0, 0, 0.87); font: 400 20px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; padding: 40px 32px 0 32px;">Merhaba Mahmut hüdayi,</div><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;">Mustafa kemal kısa süre önce TB310FU cihazına bir uygulama yükledi. Mustafa kemal adlı çocuk, geçerli Family Link ayarlarınız sayesinde izniniz olmadan ücretsiz uygulamaları indirebiliyor.</div><table border="0" cellspacing="0" cellpadding="0" style="margin-top: 32px;"><tr valign="top"><td width="32px"></td><td align="center" height="56px"><img src="https://lh3.googleusercontent.com/Fg7rOYEpbNIZ4SPF3E-kBIv-0i4xp6X8LHMiDMpXpNER-ctNxgQ2ME_mwQARmd9ouJjMZ6LLGm8jL9Af9O5R" width="48px" height="48px" style="width: 48px; height: 48px; display: block;" alt=""></td><td width="16px"></td><td style="line-height: 1.2;"><span style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif; font-size: 16px; color: #202020;"><a href="https://play.google.com/store/apps/details?id=com.PlayMax.playergames">Stickman Partisi 2 3 4 Oyunlar</a></span><br><span style="font-family: Roboto-Regular,Helvetica,Arial,sans-serif; font-size: 13px; color: #727272;">Tüm yaşlar</span></td></tr></table><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;"><p><b>Family Link ile:</b></p><ul><li>Mustafa kemal adlı çocuğun bunu ve diğer uygulamaları ne sıklıkta kullandığını görebilirsiniz*</li><li>Uygulama başına sınır belirleyebilirsiniz*</li><li>Yüklenmiş uygulamaları engelleyebilir veya bu uygulamalara izin verebilirsiniz</li></ul></div><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;"><p><b>Mustafa kemal için uygulama onayı ayarlarını değiştirmek mi istiyorsunuz?</b></p>Family Link'te:<ol><li>Çocuğunuzun adını tıklayın</li><li>Ayarları incele</li><li>Google Play'deki denetimler</li><li>Satın alma onayı ayarları</li></ol>g.co/yourfamily adresinde:<ol><li>Çocuğunuzun adını tıklayın</li><li>Google Play'deki denetimler</li><li>Satın alma ve indirme onayları</li></ol></div><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;">Saygılarımızla,<br>Family Link Ekibi<br></div><hr><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;">*Android'de Google Play'den veya iOS App Store'dan yükleyebileceğiniz Family Link uygulamasının kullanılmasını gerektirir<div style='margin-top:16px'><a href="https://play.google.com/store/apps/details?id=com.google.android.apps.kids.familylink" target="_blank"><img src="https://www.gstatic.com/kids/images/supervision/google-play/googleplay.png" style="width:133px;height:40px;margin-right:16px" alt="Google Play&#39;den indirin"></a><a href="https://itunes.apple.com/us/app/google-family-link/id1150085200" target="_blank"><img src="https://www.gstatic.com/kids/images/supervision/app-store/appstore.png" style="width:133px;height:40px;" alt="App Store&#39;dan indirin"></a></div></div><hr><div style="color: rgba(0, 0, 0, 0.87); font: 400 14px/24px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; font-style: normal; padding: 32px 32px 0 32px;"><a href="https://familylink.google.com/family/setting/resource/98">E-posta bildirimi ayarlarınızı değiştirin</a></div></div><div style="padding: 24px 0 40px 0; color: rgba(0, 0, 0, 0.54); text-align: left;"><div style="font: 400 12px/18px Roboto,RobotoDraft,Helvetica,Arial,sans-serif;">Bu zorunlu e-posta hizmet duyurusu, Google ürününüzdeki veya hesabınızdaki önemli değişiklikleri bildirmek için gönderilmiştir.</div><div style="font: 400 12px/18px Roboto,RobotoDraft,Helvetica,Arial,sans-serif; padding-top: 32px; padding-bottom: 40px;">&copy; 2026 Google LLC. 1600 Amphitheatre Parkway, Mountain View, CA 94043<br></div></div></body>:�ǿܨ�?@���
+$f9df9a06-f886-4807-be17-8a246b5a3b7cOutboxMy User"m.hudayihancerli@gmail.com*test2%Hi<br><br><i>Sent from Mini Gmail</i>:��ǹ���?�
+$f9df9a06-f886-4807-be17-8a246b5a3b7cSentMy User"m.hudayihancerli@gmail.com*test2%Hi<br><br><i>Sent from Mini Gmail</i>:��ǹ���?�
+$05b4bf68-a3c3-4cff-9ef8-2bc48e6134cdInbox&"My User" <m.hudayihancerli@gmail.com>"m.hudayihancerli@gmail.com*test2&Hi<br><br><i>Sent from Mini Gmail</i>
+:���ݽ��?@��

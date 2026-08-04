@@ -1,12 +1,8 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
+using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Models;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 
 namespace NelerOluyor.Backend.Features.Comments.DeleteComment;
 
@@ -22,18 +18,13 @@ public class DeleteCommentEndpoint : IEndpoint
     }
 
     private async Task<IResult> HandleAsync(
-        Guid id, 
-        ClaimsPrincipal userClaims, 
-        [FromServices] AppDbContext db, 
+        Guid id,
+        ClaimsPrincipal userClaims,
+        [FromServices] ICommentService commentService,
         [FromServices] IResponseHelper res)
     {
-        var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-        var comment = await db.Comments.FindAsync(id);
-        if (comment == null) return res.Error("Yorum bulunamadı", 404);
-        if (comment.UserId != userId) return res.Error("Yetkisiz işlem", 403);
-        
-        db.Comments.Remove(comment);
-        await db.SaveChangesAsync();
+        var userId = userClaims.GetUserId();
+        await commentService.DeleteCommentAsync(id, userId);
         return res.Ok<object>(null, "Yorum silindi.");
     }
 }

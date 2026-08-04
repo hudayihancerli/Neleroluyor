@@ -192,7 +192,7 @@
 
     private async Task DoLogout()
     {
-        await JS.InvokeVoidAsync("localStorage.removeItem", "authToken");
+        await Api.PostAsync<object, object>("/api/auth/logout", new { });
         await JS.InvokeVoidAsync("localStorage.removeItem", "username");
         Nav.NavigateTo("/", forceLoad: true);
     }

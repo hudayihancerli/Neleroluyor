@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Middlewares;
 using NelerOluyor.Backend.Services;
 using NelerOluyor.Backend.Services.Implementations;
@@ -21,6 +22,10 @@ using NelerOluyor.Backend.Middlewares.Filters;
 using NelerOluyor.Backend.Hubs;
 using NelerOluyor.Backend.BackgroundWorkers;
 using NelerOluyor.Backend.Infrastructure.Implementations;
+using NelerOluyor.Backend.Features.Comments;
+using NelerOluyor.Backend.Features.Auth;
+using NelerOluyor.Backend.Features.Profiles;
+using NelerOluyor.Backend.Features.Notifications;
 
 LogManager.Setup().LoadConfigurationFromAppSettings();
 var logger = LogManager.GetCurrentClassLogger();
@@ -50,23 +55,52 @@ try
     // 2.5 Configure Response Helper
     builder.Services.AddSingleton<IResponseHelper, ResponseHelper>();
 
+    // 2.6 Feature Services (SRP: İş mantığı service katmanında yönetilir)
+    builder.Services.AddScoped<ICommentService, CommentService>();
+    builder.Services.AddScoped<IAuthService, AuthService>();
+    builder.Services.AddScoped<IProfileService, ProfileService>();
+    builder.Services.AddScoped<INotificationService, NotificationService>();
+    builder.Services.AddScoped<ICookieService, CookieService>();
+    builder.Services.AddSingleton<IBannedIpCache, InMemoryBannedIpCache>();
+
     // 3. Configure CORS (allow frontend)
+    // NOT: SignalR WebSocket bağlantılarında credentials (cookie) göndermek için
+    // AllowAnyOrigin() kullanılamaz; WithOrigins() + AllowCredentials() gereklidir.
+    var allowedOrigins = builder.Configuration
+        .GetSection("AllowedOrigins")
+        .Get<string[]>() ?? ["http://localhost:3000", "http://localhost:5173", "https://neleroluyor.com"];
+
     builder.Services.AddCors(options =>
     {
         options.AddDefaultPolicy(policy =>
         {
-            policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+            policy
+                .WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials(); // SignalR WebSocket + cookie için zorunlu
         });
     });
 
     // 3.5. Configure Rate Limiter
     builder.Services.AddRateLimiter(options =>
     {
+        // Auth limiter: 1 dakikada 5 istek
         options.AddFixedWindowLimiter("AuthLimit", opt =>
         {
             opt.PermitLimit = 5;
             opt.Window = TimeSpan.FromMinutes(1);
             opt.QueueLimit = 2;
+            opt.QueueProcessingOrder = System.Threading.RateLimiting.QueueProcessingOrder.OldestFirst;
+        });
+
+        // Comment limiter: sliding window, 5 dakikada 20 yorum
+        options.AddSlidingWindowLimiter("CommentLimit", opt =>
+        {
+            opt.PermitLimit = 20;
+            opt.Window = TimeSpan.FromMinutes(5);
+            opt.SegmentsPerWindow = 5;
+            opt.QueueLimit = 0;
             opt.QueueProcessingOrder = System.Threading.RateLimiting.QueueProcessingOrder.OldestFirst;
         });
     });
@@ -95,12 +129,27 @@ try
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecurityKey))
             };
             
-            // BFF (Backend-For-Frontend): Cookie'den okuma
+            // BFF (Backend-For-Frontend): Cookie veya SignalR query string'den token oku.
+            // SignalR WebSocket handshake sırasında Authorization header gönderilemez;
+            // bu yüzden client query string'e "access_token" ekler.
             options.Events = new JwtBearerEvents
             {
                 OnMessageReceived = context =>
                 {
-                    context.Token = context.Request.Cookies["X-Access-Token"];
+                    // Önce SignalR'ın kullandığı query string'e bak
+                    var accessToken = context.Request.Query["access_token"];
+                    var path = context.HttpContext.Request.Path;
+                    
+                    if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                    {
+                        context.Token = accessToken;
+                    }
+                    else
+                    {
+                        // BFF: Cookie'den oku (tarayıcı tabanlı istemciler için)
+                        context.Token = context.Request.Cookies["X-Access-Token"];
+                    }
+                    
                     return Task.CompletedTask;
                 }
             };
@@ -114,7 +163,8 @@ try
     builder.Services.AddHttpClient("ExternalService")
         .AddStandardResilienceHandler();
         
-    // 4.7 Transactional Outbox Processor
+    // 4.7 Transactional Outbox Processor + Event Dispatcher
+    builder.Services.AddScoped<IEventDispatcher, SignalREventDispatcher>();
     builder.Services.AddHostedService<OutboxProcessorBackgroundWorker>();
 
     // 5. Configure Swagger
@@ -122,10 +172,13 @@ try
     builder.Services.AddSwaggerGen();
 
     // 6. Configure SignalR & Throttling
+    // NOT: MessagePack protokolü için Microsoft.AspNetCore.SignalR.Protocols.MessagePack
+    // NuGet paketi gereklidir. Proje bunu ekledikten sonra .AddMessagePackProtocol() açılabilir.
     builder.Services.AddSignalR(options =>
     {
         options.AddFilter<ThrottlingHubFilter>();
     });
+    // .AddMessagePackProtocol(); // Paket eklendikten sonra aktif et
 
     // Email Service Registration
     builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.Name));
@@ -180,6 +233,7 @@ try
 
     app.MapEndpoints();
     app.MapHub<GameHub>("/hubs/game");
+    app.MapHub<CommentHub>("/hubs/comments"); // Yorum odası hub'ı
 
     app.Run();
 }

@@ -4,8 +4,6 @@ namespace NelerOluyor.Backend.Services.Implementations;
 
 public class UsernameGeneratorService(IJsonLocalizer localizer) : IUsernameGeneratorService
 {
-    private readonly Random _random = new();
-
     public string GenerateUsername(string languageCode = "tr")
     {
         var nounsStr = localizer["UsernameNouns"];
@@ -25,11 +23,12 @@ public class UsernameGeneratorService(IJsonLocalizer localizer) : IUsernameGener
         var nouns = nounsStr.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var verbs = verbsStr.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        var noun = nouns[_random.Next(nouns.Length)];
-        var verb = verbs[_random.Next(verbs.Length)];
+        // Thread-safe: Random.Shared, instance field yerine kullanılır
+        var noun = nouns[Random.Shared.Next(nouns.Length)];
+        var verb = verbs[Random.Shared.Next(verbs.Length)];
         
-        var letter = lettersStr[_random.Next(lettersStr.Length)];
-        var digits = _random.Next(0, 1000).ToString("D3"); // 000 to 999
+        var letter = lettersStr[Random.Shared.Next(lettersStr.Length)];
+        var digits = Random.Shared.Next(0, 1000).ToString("D3");
 
         return $"{noun}{verb}{letter}{digits}";
     }

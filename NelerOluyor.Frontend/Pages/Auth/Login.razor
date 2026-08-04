@@ -75,7 +75,6 @@
 
         if (response.Result.IsSuccess && response.Value != null)
         {
-            await JS.InvokeVoidAsync("localStorage.setItem", "authToken", response.Value.Token);
             await JS.InvokeVoidAsync("localStorage.setItem", "username", response.Value.Username);
             Nav.NavigateTo("/", forceLoad: true);
         }

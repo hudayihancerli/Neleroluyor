@@ -1,12 +1,6 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Models;
-using NelerOluyor.Shared.DTOs;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 
 namespace NelerOluyor.Backend.Features.Comments.Discover;
 
@@ -21,21 +15,10 @@ public class DiscoverEndpoint : IEndpoint
     }
 
     private async Task<IResult> HandleAsync(
-        [FromServices] AppDbContext db, 
+        [FromServices] ICommentService commentService,
         [FromServices] IResponseHelper res)
     {
-        var topUrls = await db.Comments
-            .GroupBy(c => c.Url)
-            .Select(g => new DiscoverDto
-            {
-                Url = g.Key,
-                CommentCount = g.Count(),
-                TotalUpvotes = g.Sum(c => c.Upvotes)
-            })
-            .OrderByDescending(x => x.TotalUpvotes + x.CommentCount)
-            .Take(10)
-            .ToListAsync();
-            
+        var topUrls = await commentService.GetDiscoverAsync();
         return res.Ok(topUrls, "Keşfet verileri getirildi.");
     }
 }

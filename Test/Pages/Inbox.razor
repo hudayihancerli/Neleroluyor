@@ -1,0 +1,97 @@
+@page "/{FolderName}"
+@page "/"
+@inject MailRepository Repo
+@implements IDisposable
+
+<div class="flex h-full w-full">
+    <!-- List -->
+    <div class="w-1/3 border-r border-gray-200 bg-gray-50 flex flex-col h-full overflow-hidden">
+        <div class="p-4 border-b border-gray-200 bg-white">
+            <h2 class="text-xl font-semibold capitalize text-gray-800">@(FolderName ?? "Inbox")</h2>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            @foreach (var mail in _mails)
+            {
+                <div @onclick="() => SelectMail(mail)" class="p-4 border-b border-gray-100 cursor-pointer hover:bg-red-50 transition-colors @(_selected?.Id == mail.Id ? "bg-red-50 border-l-4 border-l-red-500" : "border-l-4 border-l-transparent")">
+                    <div class="flex justify-between items-baseline mb-1">
+                        <span class="font-medium text-gray-900 truncate pr-2">@mail.From</span>
+                        <span class="text-xs text-gray-500 whitespace-nowrap">@mail.ReceivedAt.ToShortDateString()</span>
+                    </div>
+                    <div class="text-sm font-medium text-gray-800 truncate mb-1">@mail.Subject</div>
+                    <div class="text-xs text-gray-500 truncate">@(System.Text.RegularExpressions.Regex.Replace(mail.BodyHtml ?? "", "<.*?>", String.Empty))</div>
+                </div>
+            }
+            @if(!_mails.Any())
+            {
+                <div class="p-8 text-center text-gray-500 text-sm">No messages here.</div>
+            }
+        </div>
+    </div>
+    
+    <!-- Detail -->
+    <div class="w-2/3 flex flex-col h-full bg-white">
+        @if (_selected != null)
+        {
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">@_selected.Subject</h2>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-gray-900">@_selected.From</div>
+                        <div class="text-sm text-gray-500">to @_selected.To</div>
+                    </div>
+                    <div class="text-sm text-gray-500">@_selected.ReceivedAt.ToString("f")</div>
+                </div>
+            </div>
+            <div class="p-6 flex-1 overflow-y-auto prose max-w-none text-gray-800">
+                @((MarkupString)_selected.BodyHtml)
+            </div>
+        }
+        else
+        {
+            <div class="flex-1 flex items-center justify-center text-gray-400">
+                <div class="text-center">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <p>Select an item to read</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? FolderName { get; set; }
+    private IEnumerable<EmailMessage> _mails = Array.Empty<EmailMessage>();
+    private EmailMessage? _selected;
+
+    protected override void OnParametersSet()
+    {
+        _selected = null;
+        LoadData();
+    }
+
+    protected override void OnInitialized()
+    {
+        Repo.OnStateChanged += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(() => {
+            LoadData();
+            StateHasChanged();
+        });
+    }
+
+    private void LoadData()
+    {
+        var f = string.IsNullOrEmpty(FolderName) ? "Inbox" : FolderName;
+        _mails = Repo.GetByFolder(f).ToList();
+    }
+
+    private void SelectMail(EmailMessage m) => _selected = m;
+
+    public void Dispose()
+    {
+        Repo.OnStateChanged -= HandleStateChanged;
+    }
+}

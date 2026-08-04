@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Infrastructure;
-using NelerOluyor.Backend.Services;
-using NelerOluyor.Models;
-using Microsoft.EntityFrameworkCore;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 
 namespace NelerOluyor.Backend.Features.Auth.GenerateUsername;
 
@@ -21,34 +18,11 @@ public class GenerateUsernameEndpoint : IEndpoint
     }
 
     private async Task<IResult> HandleAsync(
+        [FromServices] IAuthService authService,
         [FromServices] IResponseHelper responseHelper,
-        [FromServices] IUsernameGeneratorService usernameGenerator,
-        [FromServices] IJsonLocalizer localizer,
-        [FromServices] AppDbContext db)
+        [FromServices] IJsonLocalizer localizer)
     {
-        string username = string.Empty;
-        bool isUnique = false;
-        
-        // 5 deneme limiti (Sonsuz döngüyü engellemek için)
-        for (int i = 0; i < 5; i++)
-        {
-            var lang = localizer.CurrentLanguage.Split('-')[0]; // "tr-TR" gibi gelirse "tr" almak için
-            username = usernameGenerator.GenerateUsername(lang);
-            
-            var exists = await db.Users.AnyAsync(u => u.Username == username);
-            if (!exists)
-            {
-                isUnique = true;
-                break;
-            }
-        }
-        
-        // Çok çok düşük bir ihtimal de olsa 5 defa üst üste çakışma olursa sonuna benzersiz bir ID ekle
-        if (!isUnique)
-        {
-            username += Guid.NewGuid().ToString("N")[..4];
-        }
-        
+        var username = await authService.GenerateUsernameAsync(localizer.CurrentLanguage);
         return responseHelper.Success(new { Username = username, Message = "Username generated." });
     }
 }

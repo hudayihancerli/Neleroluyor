@@ -1,0 +1,56 @@
+@page "/compose"
+@inject MailRepository Repo
+@inject SettingsRepository SettingsRepo
+@inject NavigationManager Nav
+
+<div class="flex flex-col h-full bg-white">
+    <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h2 class="text-lg font-medium text-gray-800">New Message</h2>
+        <button @onclick="Send" class="px-6 py-2 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-colors shadow-sm">Send</button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-6 max-w-4xl w-full mx-auto flex flex-col space-y-4">
+        <div class="flex items-center border-b border-gray-200 py-2">
+            <span class="text-gray-500 w-16">To:</span>
+            <input @bind="_to" type="text" class="flex-1 outline-none text-gray-800" placeholder="recipient@example.com" />
+        </div>
+        
+        <div class="flex items-center border-b border-gray-200 py-2">
+            <span class="text-gray-500 w-16">Subject:</span>
+            <input @bind="_subject" type="text" class="flex-1 outline-none text-gray-800 font-medium" placeholder="Message Subject" />
+        </div>
+        
+        <div class="mt-4 flex-1 flex flex-col relative h-full min-h-[300px]">
+            <textarea @bind="_body" class="w-full h-full flex-1 outline-none resize-none text-gray-800 pt-2" placeholder="Write something..."></textarea>
+            
+            <div class="mt-4 pt-4 border-t border-gray-100 text-gray-500 text-sm prose">
+                @((MarkupString)SettingsRepo.Current.Signature)
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _to = "";
+    private string _subject = "";
+    private string _body = "";
+
+    private async Task Send()
+    {
+        if (string.IsNullOrWhiteSpace(_to)) return;
+
+        var html = (_body ?? "").Replace("\n", "<br>") + SettingsRepo.Current.Signature;
+        
+        var msg = new EmailMessage
+        {
+            Folder = "Outbox",
+            To = _to,
+            Subject = _subject,
+            BodyHtml = html,
+            From = SettingsRepo.Current.DisplayName
+        };
+
+        await Repo.SaveAsync(msg);
+        Nav.NavigateTo("/Outbox");
+    }
+}

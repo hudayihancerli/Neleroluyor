@@ -1,10 +1,8 @@
 using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Infrastructure.Interfaces;
-using NelerOluyor.Models;
-using NelerOluyor.Models.Entities;
-using NelerOluyor.Shared.DTOs;
 
 namespace NelerOluyor.Backend.Features.Profiles.GetProfile;
 
@@ -14,22 +12,14 @@ public class GetProfileEndpoint : IEndpoint
     {
         var group = app.MapGroup("/api/profile").RequireAuthorization();
 
-        group.MapGet("/", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
+        group.MapGet("/", async (
+            ClaimsPrincipal userClaims,
+            [FromServices] IProfileService profileService,
+            [FromServices] IResponseHelper res) =>
         {
-            var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            var user = await db.Users.Include(u => u.Detail).FirstOrDefaultAsync(u => u.Id == userId);
-            
-            if (user == null) return res.Error("Kullanıcı bulunamadı", 404);
-            
-            var dto = new UserProfileDto
-            {
-                Username = user.Username,
-                Email = user.Email,
-                AvatarUrl = user.Detail?.AvatarUrl,
-                ReceiveNewsletter = user.Detail?.ReceiveNewsletter ?? false,
-                ReceiveNotifications = user.Detail?.ReceiveNotifications ?? false
-            };
-            return res.Ok(dto);
+            var userId = userClaims.GetUserId();
+            var profile = await profileService.GetProfileAsync(userId);
+            return res.Ok(profile);
         });
     }
 }

@@ -56,11 +56,8 @@ namespace NelerOluyor.Models.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Downvotes")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Upvotes")
-                        .HasColumnType("integer");
+                    b.Property<Guid?>("ParentCommentId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Url")
                         .IsRequired()
@@ -70,6 +67,8 @@ namespace NelerOluyor.Models.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentCommentId");
 
                     b.HasIndex("Url");
 
@@ -253,11 +252,18 @@ namespace NelerOluyor.Models.Migrations
 
             modelBuilder.Entity("NelerOluyor.Models.Entities.Comment", b =>
                 {
+                    b.HasOne("NelerOluyor.Models.Entities.Comment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("NelerOluyor.Models.Entities.User", "User")
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ParentComment");
 
                     b.Navigation("User");
                 });
@@ -276,7 +282,7 @@ namespace NelerOluyor.Models.Migrations
             modelBuilder.Entity("NelerOluyor.Models.Entities.Reaction", b =>
                 {
                     b.HasOne("NelerOluyor.Models.Entities.Comment", "Comment")
-                        .WithMany()
+                        .WithMany("Reactions")
                         .HasForeignKey("CommentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -301,6 +307,13 @@ namespace NelerOluyor.Models.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NelerOluyor.Models.Entities.Comment", b =>
+                {
+                    b.Navigation("Reactions");
+
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("NelerOluyor.Models.Entities.User", b =>

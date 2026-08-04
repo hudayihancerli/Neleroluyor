@@ -1,16 +1,8 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
-using NelerOluyor.Backend.Infrastructure.Exceptions;
 using NelerOluyor.Backend.Infrastructure;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Middlewares.Filters;
 using NelerOluyor.Shared.DTOs;
-using NelerOluyor.Shared.Models;
-using NelerOluyor.Models;
-using System.Net;
 
 namespace NelerOluyor.Backend.Features.Auth.ResetPassword;
 
@@ -31,28 +23,13 @@ public class ResetPasswordEndpoint : IEndpoint
 
     private async Task<IResult> HandleAsync(
         [FromBody] VerifyResetCodeRequest req,
-        [FromServices] AppDbContext db,
-        [FromServices] IJsonLocalizer loc,
+        [FromServices] IAuthService authService,
         [FromServices] IResponseHelper responseHelper,
         HttpContext context,
         LinkGenerator linkGenerator)
     {
-        var user = await db.Users
-            .Include(u => u.Detail)
-            .FirstOrDefaultAsync(u => u.Email == req.Email);
-        if (user == null || user.Detail?.ResetCode != req.Code || user.Detail?.ResetCodeExpires < DateTime.UtcNow)
-        {
-            throw new AppException(loc["InvalidCode"], HttpStatusCode.BadRequest);
-        }
-        
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword);
-        if (user.Detail != null)
-        {
-            user.Detail.ResetCode = null;
-            user.Detail.ResetCodeExpires = null;
-        }
-        await db.SaveChangesAsync();
-        
+        await authService.ResetPasswordAsync(req);
+
         var redirectUrl = linkGenerator.GetPathByName(context, "Login");
         return responseHelper.Success(new { Message = "Şifre güncellendi." }, "Şifre güncellendi", 200, redirectUrl);
     }

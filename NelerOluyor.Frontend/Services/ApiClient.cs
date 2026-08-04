@@ -27,13 +27,6 @@ public class ApiClient
             _http.DefaultRequestHeaders.AcceptLanguage.Clear();
             _http.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue(lang));
         }
-
-        // 2. Set Authorization Bearer token for Auth
-        var token = await _js.InvokeAsync<string>("localStorage.getItem", "authToken");
-        if (!string.IsNullOrEmpty(token))
-        {
-            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
     }
 
     public async Task<ApiResponse<T>> GetAsync<T>(string url)

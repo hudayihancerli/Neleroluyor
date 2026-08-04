@@ -1,16 +1,8 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NelerOluyor.Backend.Infrastructure.Interfaces;
-using NelerOluyor.Backend.Infrastructure.Exceptions;
 using NelerOluyor.Backend.Infrastructure;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Backend.Middlewares.Filters;
 using NelerOluyor.Shared.DTOs;
-using NelerOluyor.Shared.Models;
-using NelerOluyor.Models;
-using NelerOluyor.Models.Entities;
 
 namespace NelerOluyor.Backend.Features.Auth.Register;
 
@@ -33,33 +25,13 @@ public class RegisterEndpoint : IEndpoint
 
     private async Task<IResult> HandleAsync(
         [FromBody] RegisterRequest req,
-        [FromServices] AppDbContext db,
-        [FromServices] IJsonLocalizer loc,
+        [FromServices] IAuthService authService,
         [FromServices] IResponseHelper responseHelper,
         HttpContext context,
         LinkGenerator linkGenerator)
     {
-        if (await db.Users.AnyAsync(u => u.Username == req.Username))
-        {
-            throw new ConflictException(loc["UsernameTaken"]);
-        }
-            
-        var user = new User
-        {
-            Id = Guid.NewGuid(),
-            Username = req.Username,
-            Email = req.Email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
-            CreatedAt = DateTime.UtcNow,
-            Detail = new UserDetail 
-            {
-                Id = Guid.NewGuid(),
-                AvatarUrl = req.Username.Substring(0, 1).ToUpper()
-            }
-        };
-        db.Users.Add(user);
-        await db.SaveChangesAsync();
-        
+        await authService.RegisterAsync(req);
+
         var redirectUrl = linkGenerator.GetPathByName(context, "Login");
         return responseHelper.Created(new { Message = "Kayıt başarılı." }, "Kayıt başarılı", redirectUrl);
     }

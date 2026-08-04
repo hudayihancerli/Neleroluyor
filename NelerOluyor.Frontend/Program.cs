@@ -11,11 +11,14 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // Eğer HTTP istekleri yapacaksak, temel adresi ayarlayan HttpClient ekliyoruz (Frontend dosyaları için)
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
+// CookieHandler kaydı
+builder.Services.AddScoped<NelerOluyor.Frontend.Services.CookieHandler>();
+
 // Backend API İstemcisi (ApiClient)
 builder.Services.AddHttpClient<NelerOluyor.Frontend.Services.ApiClient>(client => 
 {
     client.BaseAddress = new Uri("http://localhost:5117");
-});
+}).AddHttpMessageHandler<NelerOluyor.Frontend.Services.CookieHandler>();
 
 builder.Services.AddScoped<NelerOluyor.Frontend.Services.LocalizationService>();
 

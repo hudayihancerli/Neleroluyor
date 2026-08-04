@@ -72,8 +72,8 @@
 
     private async Task HandleProfileClick()
     {
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
-        if (string.IsNullOrEmpty(token))
+        var username = await JS.InvokeAsync<string>("localStorage.getItem", "username");
+        if (string.IsNullOrEmpty(username))
         {
             Nav.NavigateTo("/login");
         }

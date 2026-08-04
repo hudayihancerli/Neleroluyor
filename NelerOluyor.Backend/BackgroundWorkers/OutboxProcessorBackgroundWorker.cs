@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NelerOluyor.Backend.Infrastructure.Interfaces;
 using NelerOluyor.Models;
 
 namespace NelerOluyor.Backend.BackgroundWorkers;
@@ -42,6 +43,7 @@ public class OutboxProcessorBackgroundWorker(
     {
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<IEventDispatcher>();
 
         // Henüz işlenmemiş veya hata alıp tekrar deneme hakkı dolmamış olanları al
         var messages = await dbContext.OutboxMessages
@@ -55,7 +57,6 @@ public class OutboxProcessorBackgroundWorker(
             return 0; // İşlenecek mesaj yok
         }
 
-        // 4. Madde: Sınırlı Paralellik (MaxDegreeOfParallelism) ile Yüksek Performans
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = MaxDegreeOfParallelism,
@@ -66,22 +67,22 @@ public class OutboxProcessorBackgroundWorker(
         {
             try
             {
-                // Burada Message Broker (RabbitMQ vb.) entegrasyonu olacak.
-                // 2. Madde: Yapısal (Structured) Logging
-                logger.LogInformation("Publishing event {EventType} with Id {MessageId}: {Payload}", 
-                    message.EventType, message.Id, message.Payload);
-                
-                // Simülasyon gecikmesi (Gerçek hayatta IMessagePublisher kullanılır)
-                await Task.Delay(50, token); 
-                
+                logger.LogInformation(
+                    "Processing outbox event {EventType} (Id: {MessageId})",
+                    message.EventType, message.Id);
+
+                // Gerçek dispatcher ile mesajı işle (SignalR broadcast veya ileride Broker)
+                await dispatcher.DispatchAsync(message, token);
+
                 message.ProcessedAt = DateTime.UtcNow;
                 message.Error = null; // Daha önce hata aldıysa temizle
             }
             catch (Exception ex)
             {
-                message.RetryCount++; // 3. Madde: Hata yönetimi (RetryCount)
+                message.RetryCount++;
                 message.Error = ex.Message;
-                logger.LogError(ex, "Failed to process outbox message {MessageId}. Retry count: {RetryCount}", 
+                logger.LogError(ex,
+                    "Failed to process outbox message {MessageId}. Retry count: {RetryCount}",
                     message.Id, message.RetryCount);
             }
         });

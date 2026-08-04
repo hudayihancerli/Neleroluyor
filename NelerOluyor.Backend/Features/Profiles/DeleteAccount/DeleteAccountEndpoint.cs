@@ -1,10 +1,8 @@
 using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using NelerOluyor.Backend.Extensions;
 using NelerOluyor.Backend.Infrastructure;
 using NelerOluyor.Backend.Infrastructure.Interfaces;
-using NelerOluyor.Models;
-using NelerOluyor.Models.Entities;
-using NelerOluyor.Shared.DTOs;
 
 namespace NelerOluyor.Backend.Features.Profiles.DeleteAccount;
 
@@ -14,15 +12,13 @@ public class DeleteAccountEndpoint : IEndpoint
     {
         var group = app.MapGroup("/api/profile").RequireAuthorization();
 
-        group.MapDelete("/", async (ClaimsPrincipal userClaims, AppDbContext db, IResponseHelper res) =>
+        group.MapDelete("/", async (
+            ClaimsPrincipal userClaims,
+            [FromServices] IProfileService profileService,
+            [FromServices] IResponseHelper res) =>
         {
-            var userId = Guid.Parse(userClaims.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            var user = await db.Users.FindAsync(userId);
-            if (user != null)
-            {
-                db.Users.Remove(user);
-                await db.SaveChangesAsync();
-            }
+            var userId = userClaims.GetUserId();
+            await profileService.DeleteAccountAsync(userId);
             return res.Ok<object>(null, "Hesap başarıyla silindi.");
         });
     }

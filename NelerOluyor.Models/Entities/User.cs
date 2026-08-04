@@ -1,3 +1,5 @@
+using NelerOluyor.Shared.Constants;
+
 namespace NelerOluyor.Models.Entities;
 
 public class User
@@ -8,7 +10,7 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     
     // Roles: Admin, User vb.
-    public string Role { get; set; } = "User";
+    public string Role { get; set; } = UserRoles.User;
     
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
