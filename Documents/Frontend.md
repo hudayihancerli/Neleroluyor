@@ -1,42 +1,65 @@
-# Frontend (Razor) Sayfa ve İşlevleri Diyagramı
+# Frontend (Blazor/Razor) Mimari ve Bileşen Diyagramı
 
-Kullanıcı arayüzündeki (Blazor/Razor) sayfa navigasyonları ve temel işlevleri.
+NelerOluyor Frontend (İstemci) uygulamasının sayfa hiyerarşisi, state (durum) yönetimi, bileşenleri ve dış servis (API/SignalR) bağlantılarının detaylı haritası.
 
 ```mermaid
 graph LR
-    User["Kullanıcı"]
-    AppRouter["App.razor (Blazor Router)"]
+    subgraph Blazor_App_Core
+        AppRouter["App.razor (Blazor Router)"]
+        AuthState["AuthenticationStateProvider"]
+    end
 
-    subgraph Kimlik_Dogrulama
+    subgraph API_Services
+        IAuthService["IAuthService (HTTP)"]
+        IProfileService["IProfileService (HTTP)"]
+        SignalR["SignalR HubConnectionBuilder"]
+    end
+
+    subgraph Auth_Pages
         Login["Pages/Auth/Login.razor"]
         Register["Pages/Auth/Register.razor"]
         Forgot["Pages/Auth/ForgotPassword.razor"]
     end
 
-    subgraph Ana_Uygulama_Duzeni
-        Nav["Shared/NavMenu.razor"]
-        Index["Pages/Index.razor"]
-        Discover["Pages/Discover.razor"]
+    subgraph App_Layouts
+        MainLayout["Layout/MainLayout.razor"]
+    end
+
+    subgraph Main_Pages
+        Index["Pages/Index.razor (Ana Akış)"]
+        Discover["Pages/Discover.razor (Keşfet)"]
         Notifications["Pages/Notifications.razor"]
-        Account["Pages/Account/Index.razor"]
         Settings["Pages/Settings.razor"]
+        Onboarding["Pages/Onboarding.razor"]
         Sandbox["Pages/Sandbox.razor"]
     end
 
-    CommentHub["CommentHub (SignalR Connection)"]
-    CommentApi["Comment API (HttpClient)"]
+    subgraph Shared_Components
+        Loader["Components/Loader.razor"]
+        ReportModal["Components/ReportModal.razor"]
+    end
 
-    User --> AppRouter
-    
-    AppRouter --> |Unauthenticated| Login
-    AppRouter --> |Authenticated| Index
+    User["User (Kullanıcı)"] --> AppRouter
 
-    Login --> |Başarılı Giriş| Index
-    Index --> |Gerçek Zamanlı Yorum| CommentHub
-    Index --> |HTTP Yorum İşlemleri| CommentApi
-    
-    Nav -.-> Discover
-    Nav -.-> Notifications
-    Nav -.-> Account
-    Nav -.-> Settings
+    AppRouter --> AuthState
+    AuthState --> |Unauthenticated| Auth_Pages
+    AuthState --> |Authenticated| MainLayout
+
+    MainLayout --> Main_Pages
+    MainLayout --> Shared_Components
+
+    Login --> |Giriş Başarılı| Index
+    Register --> |Kayıt Başarılı| Login
+    Forgot --> |Şifre Sıfırlama| Login
+
+    Index --> SignalR
+    Notifications --> SignalR
+
+    Login --> IAuthService
+    Register --> IAuthService
+    Forgot --> IAuthService
+
+    Index --> IProfileService
+    Discover --> IProfileService
+    Settings --> IProfileService
 ```
