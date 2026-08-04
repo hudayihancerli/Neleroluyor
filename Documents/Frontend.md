@@ -4,10 +4,8 @@ Kullanıcı arayüzündeki (Blazor/Razor) sayfa navigasyonları ve temel işlevl
 
 ```mermaid
 graph LR
-    User(["Kullanıcı"]) --> AppRouter["Blazor App Router"]
-    
-    AppRouter --> |Unauthenticated| AuthPages
-    AppRouter --> |Authenticated| MainLayout
+    User["Kullanıcı"]
+    AppRouter["Blazor App Router"]
 
     subgraph Kimlik_Dogrulama
         Login["Auth/Login.razor"]
@@ -24,6 +22,14 @@ graph LR
         Settings["Settings.razor (Ayarlar)"]
         Sandbox["Sandbox.razor (Oyun/Test)"]
     end
+
+    CommentHub["CommentHub (SignalR)"]
+    CommentApi["Comment API"]
+
+    User --> AppRouter
+    
+    AppRouter --> |Unauthenticated| Login
+    AppRouter --> |Authenticated| Index
 
     Login --> |Success| Index
     Index --> |SignalR| CommentHub

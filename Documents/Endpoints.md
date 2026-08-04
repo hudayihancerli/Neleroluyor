@@ -8,43 +8,62 @@ graph TD
         M["Rate Limiter & CSRF"]
     end
 
+    subgraph Authentication
+        AUTH_API["/api/auth"]
+        Login["/login"]
+        Register["/register"]
+        Refresh["/refresh"]
+        Logout["/logout"]
+    end
+
+    subgraph Profile
+        PROFILE_API["/api/profile"]
+        GetProfile["/api/profile/"]
+        UpdateUsername["/username"]
+        UpdateAvatar["/avatar"]
+    end
+
+    subgraph Comments
+        COMMENT_API["/api/comments"]
+        GetComments["/api/comments/"]
+        CreateComment["/api/comments (POST)"]
+        VoteComment["/{id}/vote"]
+    end
+    
+    subgraph Notifications
+        NOTIF_API["/api/notifications"]
+        GetNotifs["/api/notifications/"]
+        MarkRead["/{id}/read"]
+    end
+
+    subgraph Realtime_SignalR
+        HUBS["/hubs"]
+        CommentHub["/comments"]
+        GameHub["/game"]
+    end
+
     M --> AUTH_API
     M --> PROFILE_API
     M --> COMMENT_API
     M --> NOTIF_API
     M --> HUBS
 
-    subgraph Authentication
-        AUTH_API["/api/auth"]
-        AUTH_API --> |POST| Login["/login"]
-        AUTH_API --> |POST| Register["/register"]
-        AUTH_API --> |POST| Refresh["/refresh"]
-        AUTH_API --> |POST| Logout["/logout"]
-    end
+    AUTH_API --> |POST| Login
+    AUTH_API --> |POST| Register
+    AUTH_API --> |POST| Refresh
+    AUTH_API --> |POST| Logout
 
-    subgraph Profile
-        PROFILE_API["/api/profile"]
-        PROFILE_API --> |GET| GetProfile["/"]
-        PROFILE_API --> |PUT| UpdateUsername["/username"]
-        PROFILE_API --> |PUT| UpdateAvatar["/avatar"]
-    end
+    PROFILE_API --> |GET| GetProfile
+    PROFILE_API --> |PUT| UpdateUsername
+    PROFILE_API --> |PUT| UpdateAvatar
 
-    subgraph Comments
-        COMMENT_API["/api/comments"]
-        COMMENT_API --> |GET| GetComments["/"]
-        COMMENT_API --> |POST| CreateComment["/"]
-        COMMENT_API --> |POST| VoteComment["/{id}/vote"]
-    end
-    
-    subgraph Notifications
-        NOTIF_API["/api/notifications"]
-        NOTIF_API --> |GET| GetNotifs["/"]
-        NOTIF_API --> |PUT| MarkRead["/{id}/read"]
-    end
+    COMMENT_API --> |GET| GetComments
+    COMMENT_API --> |POST| CreateComment
+    COMMENT_API --> |POST| VoteComment
 
-    subgraph Realtime_SignalR
-        HUBS["/hubs"]
-        HUBS --> CommentHub["/comments"]
-        HUBS --> GameHub["/game"]
-    end
+    NOTIF_API --> |GET| GetNotifs
+    NOTIF_API --> |PUT| MarkRead
+
+    HUBS --> CommentHub
+    HUBS --> GameHub
 ```
