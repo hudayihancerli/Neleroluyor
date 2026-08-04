@@ -4,42 +4,42 @@ API Endpoint'leri ve sinyal bazlı Hub yapılarının mimari dizilimi.
 
 ```mermaid
 graph TD
-    subgraph API_Gateway_Middleware
-        M["Rate Limiter & CSRF"]
+    subgraph API_Gateway
+        M[Rate_Limiter_and_CSRF]
     end
 
     subgraph Authentication
-        AUTH_API["/api/auth"]
-        Login["/login"]
-        Register["/register"]
-        Refresh["/refresh"]
-        Logout["/logout"]
+        AUTH_API[api_auth]
+        Login[login]
+        Register[register]
+        Refresh[refresh]
+        Logout[logout]
     end
 
     subgraph Profile
-        PROFILE_API["/api/profile"]
-        GetProfile["/api/profile/"]
-        UpdateUsername["/username"]
-        UpdateAvatar["/avatar"]
+        PROFILE_API[api_profile]
+        GetProfile[get_profile]
+        UpdateUsername[username]
+        UpdateAvatar[avatar]
     end
 
     subgraph Comments
-        COMMENT_API["/api/comments"]
-        GetComments["/api/comments/"]
-        CreateComment["/api/comments (POST)"]
-        VoteComment["/{id}/vote"]
+        COMMENT_API[api_comments]
+        GetComments[get_comments]
+        CreateComment[post_comment]
+        VoteComment[vote]
     end
     
     subgraph Notifications
-        NOTIF_API["/api/notifications"]
-        GetNotifs["/api/notifications/"]
-        MarkRead["/{id}/read"]
+        NOTIF_API[api_notifications]
+        GetNotifs[get_notifications]
+        MarkRead[read]
     end
 
     subgraph Realtime_SignalR
-        HUBS["/hubs"]
-        CommentHub["/comments"]
-        GameHub["/game"]
+        HUBS[hubs]
+        CommentHub[comments_hub]
+        GameHub[game_hub]
     end
 
     M --> AUTH_API
@@ -48,21 +48,21 @@ graph TD
     M --> NOTIF_API
     M --> HUBS
 
-    AUTH_API --> |POST| Login
-    AUTH_API --> |POST| Register
-    AUTH_API --> |POST| Refresh
-    AUTH_API --> |POST| Logout
+    AUTH_API --> Login
+    AUTH_API --> Register
+    AUTH_API --> Refresh
+    AUTH_API --> Logout
 
-    PROFILE_API --> |GET| GetProfile
-    PROFILE_API --> |PUT| UpdateUsername
-    PROFILE_API --> |PUT| UpdateAvatar
+    PROFILE_API --> GetProfile
+    PROFILE_API --> UpdateUsername
+    PROFILE_API --> UpdateAvatar
 
-    COMMENT_API --> |GET| GetComments
-    COMMENT_API --> |POST| CreateComment
-    COMMENT_API --> |POST| VoteComment
+    COMMENT_API --> GetComments
+    COMMENT_API --> CreateComment
+    COMMENT_API --> VoteComment
 
-    NOTIF_API --> |GET| GetNotifs
-    NOTIF_API --> |PUT| MarkRead
+    NOTIF_API --> GetNotifs
+    NOTIF_API --> MarkRead
 
     HUBS --> CommentHub
     HUBS --> GameHub

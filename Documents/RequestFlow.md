@@ -13,35 +13,35 @@ sequenceDiagram
     participant Endpoint as API_Endpoint
     participant DB as Veritabani
 
-    User->>UI: E-posta & Sifre girer ve Giris Yap butonuna basar
-    UI->>Pipe: POST /api/auth/login (JSON Body)
+    User->>UI: E-posta Sifre girer
+    UI->>Pipe: POST api_auth_login
     
-    Note over Pipe: ExceptionHandler tum sureci sarmalar
+    Note over Pipe: ExceptionHandler
     
-    Pipe->>Sec: Istek Pipeline'a girer
+    Pipe->>Sec: Istek Pipeline a girer
     
-    Note over Sec: HSTS, HttpsRedirection (Prod)<br/>StaticFiles kontrolu
+    Note over Sec: HSTS ve StaticFiles
     
-    Sec->>Sec: IpRestrictionMiddleware (Yasakli IP mi?)
-    Sec->>Sec: OriginValidationMiddleware (Guvenli Site mi?)
-    Sec->>Sec: CORS Preflight (Izinli Alan Adi mi?)
-    Sec->>Sec: RateLimiter (Spam Istek Siniri asildi mi?)
+    Sec->>Sec: IpRestrictionMiddleware
+    Sec->>Sec: OriginValidationMiddleware
+    Sec->>Sec: CORS Preflight
+    Sec->>Sec: RateLimiter
     
-    Sec->>Sec: Authentication / JWT (Login icin anonymous gecis)
+    Sec->>Sec: Authentication JWT
     
-    Sec->>Cache: OutputCache kontrolu (Cache'te var mi?)
-    Cache-->>Sec: Login POST oldugu icin cache atlanir
+    Sec->>Cache: OutputCache kontrolu
+    Cache-->>Sec: Login POST atlanir
     
-    Sec->>Endpoint: Istek Endpoint'e ulasti (LoginEndpoint)
+    Sec->>Endpoint: Istek Endpoint e ulasti
     
-    Endpoint->>Endpoint: FluentValidation (Email formati, zorunlu alanlar)
-    Endpoint->>DB: AuthServices.LoginAsync (Kullanici bul)
+    Endpoint->>Endpoint: FluentValidation
+    Endpoint->>DB: AuthServices LoginAsync
     DB-->>Endpoint: Kullanici Dogrulandi
-    Endpoint->>Endpoint: JWT ve Refresh Token Uretimi
+    Endpoint->>Endpoint: JWT Uretimi
     
-    Endpoint->>Pipe: ResponseHelper ile 200 OK yaniti
-    Note right of Endpoint: Token body yerine Set-Cookie (HttpOnly) olarak eklenir
+    Endpoint->>Pipe: ResponseHelper 200 OK
+    Note right of Endpoint: Token Set-Cookie
     
-    Pipe-->>UI: Set-Cookie: X-Access-Token=... <br/> Body: Hidden for security
-    UI-->>User: Anasayfaya yonlendir (Index.razor)
+    Pipe-->>UI: Set-Cookie X-Access-Token
+    UI-->>User: Anasayfaya yonlendir
 ```

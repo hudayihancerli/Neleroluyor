@@ -4,36 +4,36 @@ Kullanıcı arayüzündeki (Blazor/Razor) sayfa navigasyonları ve temel işlevl
 
 ```mermaid
 graph LR
-    User["Kullanıcı"]
-    AppRouter["Blazor App Router"]
+    User[Kullanici]
+    AppRouter[Blazor_App_Router]
 
     subgraph Kimlik_Dogrulama
-        Login["Auth/Login.razor"]
-        Register["Auth/Register.razor"]
-        Forgot["Auth/ForgotPassword.razor"]
+        Login[Auth_Login]
+        Register[Auth_Register]
+        Forgot[Auth_ForgotPassword]
     end
 
     subgraph Ana_Uygulama_Duzeni
-        Nav["Sidebar / Navbar"]
-        Index["Index.razor (Ana Akış)"]
-        Discover["Discover.razor (Keşfet)"]
-        Notifications["Notifications.razor (Bildirimler)"]
-        Account["Account / Profile"]
-        Settings["Settings.razor (Ayarlar)"]
-        Sandbox["Sandbox.razor (Oyun/Test)"]
+        Nav[Sidebar_Navbar]
+        Index[Index_Ana_Akis]
+        Discover[Discover_Kesfet]
+        Notifications[Notifications_Bildirimler]
+        Account[Account_Profile]
+        Settings[Settings_Ayarlar]
+        Sandbox[Sandbox_Oyun]
     end
 
-    CommentHub["CommentHub (SignalR)"]
-    CommentApi["Comment API"]
+    CommentHub[CommentHub]
+    CommentApi[Comment_API]
 
     User --> AppRouter
     
-    AppRouter --> |Unauthenticated| Login
-    AppRouter --> |Authenticated| Index
+    AppRouter --> Login
+    AppRouter --> Index
 
-    Login --> |Success| Index
-    Index --> |SignalR| CommentHub
-    Index --> |Write/Vote| CommentApi
+    Login --> Index
+    Index --> CommentHub
+    Index --> CommentApi
     
     Nav -.-> Discover
     Nav -.-> Notifications

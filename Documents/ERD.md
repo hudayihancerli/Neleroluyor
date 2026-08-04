@@ -4,70 +4,41 @@ NelerOluyor projesindeki veritabanı varlıklarının (Entities) ve aralarındak
 
 ```mermaid
 erDiagram
-    USER ||--o| USER_DETAIL : "has 1"
-    USER ||--o{ COMMENT : "writes"
-    USER ||--o{ NOTIFICATION : "receives"
-    USER ||--o{ REACTION : "gives"
-    
-    COMMENT ||--o{ REACTION : "has many"
-    COMMENT ||--o{ COMMENT : "parent-child (replies)"
+    USER ||--o| USER_DETAIL : has_1
+    USER ||--o{ COMMENT : writes
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ REACTION : gives
+    COMMENT ||--o{ REACTION : has_many
+    COMMENT ||--o{ COMMENT : replies
 
     USER {
-        uuid Id PK
+        string Id
         string Username
-        string Email
-        string PasswordHash
-        datetime CreatedAt
-        string RefreshToken
     }
-
     USER_DETAIL {
-        uuid Id PK
-        uuid UserId FK
-        string FullName
-        string Bio
-        string AvatarUrl
+        string Id
+        string UserId
     }
-
     COMMENT {
-        uuid Id PK
-        uuid UserId FK
-        uuid ParentId FK
-        string Content
-        datetime CreatedAt
-        bool IsDeleted
+        string Id
+        string UserId
+        string ParentId
     }
-
     REACTION {
-        uuid Id PK
-        uuid CommentId FK
-        uuid UserId FK
-        int Type
-        datetime CreatedAt
+        string Id
+        string CommentId
+        string UserId
     }
-
     NOTIFICATION {
-        uuid Id PK
-        uuid UserId FK
-        int Type
-        string Message
-        bool IsRead
-        datetime CreatedAt
+        string Id
+        string UserId
     }
-
     BANNED_IP {
-        uuid Id PK
+        string Id
         string IpAddress
-        string Reason
-        datetime CreatedAt
-        datetime ExpiresAt
     }
-
     OUTBOX_MESSAGE {
-        uuid Id PK
+        string Id
         string Type
-        string Payload
-        datetime CreatedAt
-        datetime ProcessedAt
     }
 ```
