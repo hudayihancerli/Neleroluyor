@@ -3,7 +3,7 @@
 API Endpoint'leri ve sinyal bazlı Hub yapılarının mimari dizilimi.
 
 ```mermaid
-graph TD
+graph LR
     subgraph API_Gateway
         M[Rate_Limiter_and_CSRF]
     end
@@ -67,3 +67,4 @@ graph TD
     HUBS --> CommentHub
     HUBS --> GameHub
 ```
+
