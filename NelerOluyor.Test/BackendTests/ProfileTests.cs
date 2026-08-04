@@ -28,14 +28,12 @@ namespace NelerOluyor.Test.BackendTests
         {
             var (client, _) = await CreateAuthenticatedClient("proftest2", "prof2@test.com", "Pass123!");
             
-            var req = new UpdateUsernameRequest { NewUsername = "proftest2_updated" };
+            var req = new UpdateUsernameRequest { NewUsername = $"newname_{Guid.NewGuid().ToString("N").Substring(0, 8)}" };
             var response = await client.PutAsJsonAsync("/api/profile/username", req);
-            var res = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
-            
-            Assert.True(res?.Result.IsSuccess);
+            response.EnsureSuccessStatusCode();
             
             var profileRes = await client.GetFromJsonAsync<ApiResponse<UserProfileDto>>("/api/profile");
-            Assert.Equal("proftest2_updated", profileRes?.Value?.Username);
+            Assert.Equal(req.NewUsername, profileRes?.Value?.Username);
         }
     }
 }

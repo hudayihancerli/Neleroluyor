@@ -45,5 +45,11 @@ namespace NelerOluyor.Test.BackendTests
                 logging.ClearProviders();
             });
         }
+
+        protected override void ConfigureClient(System.Net.Http.HttpClient client)
+        {
+            base.ConfigureClient(client);
+            client.DefaultRequestHeaders.Add("Origin", "https://neleroluyor.com");
+        }
     }
 }

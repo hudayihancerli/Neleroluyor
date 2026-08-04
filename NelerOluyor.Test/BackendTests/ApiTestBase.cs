@@ -23,23 +23,30 @@ namespace NelerOluyor.Test.BackendTests
         {
             var client = _factory.CreateClient();
             
-            // Register
+            // Register (ignore result, might already exist)
             var regReq = new RegisterRequest { Username = username, Email = email, Password = password };
             await client.PostAsJsonAsync("/api/auth/register", regReq);
             
             // Login
             var loginReq = new LoginRequest { UsernameOrEmail = username, Password = password };
             var loginRes = await client.PostAsJsonAsync("/api/auth/login", loginReq);
-            var result = await loginRes.Content.ReadFromJsonAsync<ApiResponse<AuthResponse>>(
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                
-            var token = result?.Value?.Token;
-            if (token != null)
+            
+            string? extractedToken = null;
+            if (loginRes.Headers.TryGetValues("Set-Cookie", out var cookies))
             {
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var tokenCookie = cookies.FirstOrDefault(c => c.StartsWith("X-Access-Token="));
+                if (tokenCookie != null)
+                {
+                    extractedToken = tokenCookie.Split(';')[0].Split('=')[1];
+                }
+            }
+                
+            if (!string.IsNullOrEmpty(extractedToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", extractedToken);
             }
             
-            return (client, token ?? string.Empty);
+            return (client, extractedToken ?? string.Empty);
         }
     }
 }
